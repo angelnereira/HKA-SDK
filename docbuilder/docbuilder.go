@@ -156,6 +156,17 @@ func (b *Builder) TipoVenta(t types.TipoVenta) *Builder {
 func (b *Builder) InformacionInteres(s string) *Builder {
 	b.doc.DatosTransaccion.InformacionInteres = s
 	return b
+} 
+
+// Contingencia marca el documento como emitido en contingencia (DGI ficha PAC v1.00 §2.6).
+// tipoEmision: 02 (previa, contingencia) o 04 (posterior, contingencia).
+// fechaInicio: inicio de la contingencia (formato HKA YYYY-MM-DDThh:mm:ss-05:00).
+// motivo: 15..250 chars.
+func (b *Builder) Contingencia(tipo types.TipoEmision, fechaInicio string, motivo string) *Builder {
+	b.doc.DatosTransaccion.TipoEmision = tipo
+	b.doc.DatosTransaccion.FechaInicioContingencia = fechaInicio
+	b.doc.DatosTransaccion.MotivoContingencia = motivo
+	return b
 }
 
 // Sucursal/branch type, CAFE format and other rarely-changed knobs are exposed

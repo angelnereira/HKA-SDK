@@ -84,4 +84,10 @@ func IsWithin180Days(refDate time.Time) bool {
 // The HKA service will reject cancellations outside this window with code 112.
 func IsWithin7Days(emissionDate time.Time) bool {
 	return time.Since(emissionDate) <= 7*24*time.Hour
+} 
+
+// IsWithin72Hours reports whether a contingency window is within the 72-hour
+// continuous limit defined by DGI Ficha Técnica PAC v1.00 §2.6.
+func IsWithin72Hours(contingencyStart time.Time) bool {
+	return time.Since(contingencyStart) <= 72*time.Hour
 }

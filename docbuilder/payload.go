@@ -24,6 +24,9 @@ type DynamicDocument struct {
 	FechaEmision       any                 `json:"fechaEmision,omitempty"`  // string (RFC3339/ISO) or time.Time
 	TipoVenta          string              `json:"tipoVenta,omitempty"`
 	InformacionInteres string              `json:"informacionInteres,omitempty"`
+	TipoEmision        string              `json:"tipoEmision,omitempty"`        // 01 normal, 02 previa contingencia, 03 posterior, 04 posterior contingencia
+	FechaInicioContingencia string         `json:"fechaInicioContingencia,omitempty"`
+	MotivoContingencia string              `json:"motivoContingencia,omitempty"`
 	AutoTasaITBMS      bool                `json:"autoTasaITBMS,omitempty"`
 	Cliente            DynamicCliente      `json:"cliente"`
 	Items              []DynamicItem       `json:"items"`
@@ -387,6 +390,14 @@ func (d *DynamicDocument) Build() (*types.DocumentoElectronico, error) {
 	// InformacionInteres
 	if d.InformacionInteres != "" {
 		b.InformacionInteres(d.InformacionInteres)
+	}
+	// Contingencia (DGI §2.6)
+	if d.TipoEmision != "" || d.FechaInicioContingencia != "" || d.MotivoContingencia != "" {
+		tipo := types.TipoEmision(d.TipoEmision)
+		if tipo == "" {
+			tipo = types.EmisionAUPosteriorCont // default seguro para contingencia offline
+		}
+		b.Contingencia(tipo, d.FechaInicioContingencia, d.MotivoContingencia)
 	}
 
 	// AutoTasaITBMS

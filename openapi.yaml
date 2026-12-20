@@ -443,6 +443,9 @@ components:
         fechaEmision: { type: string, format: date-time }
         tipoVenta: { type: string, description: "1 bienes, 2 servicios, 3 mixto" }
         informacionInteres: { type: string }
+        tipoEmision: { type: string, enum: ["01","02","03","04"], description: "01 normal, 02 previa contingencia, 03 posterior, 04 posterior contingencia (offline)" }
+        fechaInicioContingencia: { type: string, description: "YYYY-MM-DDThh:mm:ss-05:00, requerido si tipoEmision 02/04" }
+        motivoContingencia: { type: string, description: "15..250 chars, requerido si tipoEmision 02/04" }
         autoTasaITBMS: { type: boolean }
         cliente: { $ref: '#/components/schemas/Cliente' }
         items:
