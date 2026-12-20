@@ -13,9 +13,11 @@
 package hka
 
 import (
-	"strings"
 	"context"
 	"fmt"
+	"net/http"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/angelnereira/hka-sdk/docbuilder"
@@ -63,6 +65,11 @@ type Config struct {
 	RetryDelay time.Duration
 }
 
+type cachedToken struct {
+	token   string
+	expires time.Time
+}
+
 // Client is the HKA SDK entry point. It is goroutine-safe and intended to be
 // shared across goroutines and tenants. Credentials are per-call.
 type Client struct {
@@ -70,6 +77,10 @@ type Client struct {
 	restBase   string
 	retries    int
 	retryDelay time.Duration
+
+	restHTTP *http.Client
+	tokenMu  sync.Mutex
+	tokens   map[string]cachedToken
 }
 
 // New creates a Client with the provided configuration.
@@ -102,7 +113,13 @@ func New(cfg *Config) *Client {
 		restBase:   restBase,
 		retries:    retries,
 		retryDelay: retryDelay,
+		restHTTP:   &http.Client{Timeout: timeout},
+		tokens:     make(map[string]cachedToken),
 	}
+}
+
+func (c *Client) postOnce(ctx context.Context, action, body string) ([]byte, error) {
+	return c.http.Post(ctx, action, body)
 }
 
 func (c *Client) postWithRetry(ctx context.Context, action, body string) ([]byte, error) {
@@ -196,7 +213,8 @@ func (c *Client) Send(ctx context.Context, creds Credentials, doc *types.Documen
 	}
 
 	envelope := soap.BuildEnviarEnvelope(creds.TokenEmpresa, creds.TokenPassword, doc)
-	raw, err := c.postWithRetry(ctx, soapActions["Enviar"], envelope)
+	// No reintentos por defecto: Enviar no es idempotente (riesgo de duplicado).
+	raw, err := c.postOnce(ctx, soapActions["Enviar"], envelope)
 	if err != nil {
 		return nil, &NetworkError{Cause: err}
 	}

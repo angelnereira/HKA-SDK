@@ -143,7 +143,7 @@ func (h *Handler) buildDocument(req *DocumentRequest) (*types.DocumentoElectroni
 }
 
 func (h *Handler) buildOnly(w http.ResponseWriter, r *http.Request) {
-	data, err := io.ReadAll(r.Body)
+	data, err := readBody(w, r)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, errResp("error reading body: "+err.Error()))
 		return
@@ -161,7 +161,7 @@ func (h *Handler) send(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	data, err := io.ReadAll(r.Body)
+	data, err := readBody(w, r)
 	if err != nil {
 		writeJSON(w, http.StatusBadRequest, errResp("error reading body: "+err.Error()))
 		return
@@ -430,13 +430,21 @@ func credsFrom(w http.ResponseWriter, r *http.Request) (hka.Credentials, bool) {
 	return c, true
 }
 
+const maxBodyBytes = 2 << 20 // 2 MiB
+
 func decode(w http.ResponseWriter, r *http.Request, dst any) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
 	dec := json.NewDecoder(r.Body)
 	if err := dec.Decode(dst); err != nil {
 		writeJSON(w, http.StatusBadRequest, errResp("invalid JSON body: "+err.Error()))
 		return false
 	}
 	return true
+}
+
+func readBody(w http.ResponseWriter, r *http.Request) ([]byte, error) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
+	return io.ReadAll(r.Body)
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
