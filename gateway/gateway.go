@@ -92,6 +92,11 @@ func (h *Handler) buildDocument(req *DocumentRequest) (*types.DocumentoElectroni
 	if req.InformacionInteres != "" {
 		b.InformacionInteres(req.InformacionInteres)
 	}
+	if req.TipoEmision != "" || req.FechaInicioContingencia != "" || req.MotivoContingencia != "" {
+		tipo := types.TipoEmision(req.TipoEmision)
+		if tipo == "" { tipo = types.EmisionAUPosteriorCont }
+		b.Contingencia(tipo, req.FechaInicioContingencia, req.MotivoContingencia)
+	}
 	if req.AutoTasaITBMS {
 		b.AutoTasaITBMS()
 	}

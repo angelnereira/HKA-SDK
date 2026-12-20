@@ -135,6 +135,9 @@ type DocumentRequest struct {
 	FechaEmision       *time.Time          `json:"fechaEmision,omitempty"`
 	TipoVenta          string              `json:"tipoVenta,omitempty"`
 	InformacionInteres string              `json:"informacionInteres,omitempty"`
+	TipoEmision        string              `json:"tipoEmision,omitempty"`
+	FechaInicioContingencia string         `json:"fechaInicioContingencia,omitempty"`
+	MotivoContingencia string              `json:"motivoContingencia,omitempty"`
 	AutoTasaITBMS      bool                `json:"autoTasaITBMS,omitempty"`
 	Cliente            ClienteRequest      `json:"cliente"`
 	Items              []ItemRequest       `json:"items"`
