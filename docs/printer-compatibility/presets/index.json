@@ -1,0 +1,115 @@
+{
+  "catalogVersion": "2026-12-20",
+  "profiles": [
+    {
+      "profileId": "xprinter-xp-p503a",
+      "manufacturer": "Xprinter",
+      "model": "XP-P503A",
+      "partNumber": "XP-P503A",
+      "partNumbers": [],
+      "status": "manufacturer_spec_confirmed_profile_candidate"
+    },
+    {
+      "profileId": "xprinter-t80-local-unverified",
+      "manufacturer": "Xprinter (as listed by reseller)",
+      "model": "T80",
+      "partNumber": null,
+      "partNumbers": [],
+      "status": "DO_NOT_AUTO_MATCH_UNVERIFIED_RESELLER_ALIAS"
+    },
+    {
+      "profileId": "xprinter-xp-t80a-vendor-candidate",
+      "manufacturer": "Xprinter",
+      "model": "XP-T80A",
+      "partNumber": "XP-T80A",
+      "partNumbers": [],
+      "status": "manufacturer_spec_confirmed_candidate_not_equivalent_to_local_t80_without_label_match"
+    },
+    {
+      "profileId": "epson-tm-t20iii-c31ch51001-serial-usb",
+      "manufacturer": "Epson",
+      "model": "TM-T20III",
+      "partNumber": "C31CH51001",
+      "partNumbers": [],
+      "status": "manufacturer_technical_reference_confirmed_sku_variant_needs_label_check"
+    },
+    {
+      "profileId": "epson-tm-t20iii-c31ch51002-usb-ethernet",
+      "manufacturer": "Epson",
+      "model": "TM-T20III",
+      "partNumber": "C31CH51002",
+      "partNumbers": [],
+      "status": "part_number_observed_in_regional_datasheet_secondary_confirmation_required"
+    },
+    {
+      "profileId": "3nstar-ppt305bt",
+      "manufacturer": "3nStar",
+      "model": "PPT305BT",
+      "partNumber": "PPT305",
+      "partNumbers": [],
+      "status": "manufacturer_spec_sheet_confirmed"
+    },
+    {
+      "profileId": "epson-tm-m30iii-c31ck50011-standard",
+      "manufacturer": "Epson",
+      "model": "TM-m30III",
+      "partNumber": "C31CK50011",
+      "partNumbers": [],
+      "status": "manufacturer_spec_sheet_confirmed"
+    },
+    {
+      "profileId": "epson-tm-m30iii-c31ck50021-wifi-bluetooth",
+      "manufacturer": "Epson",
+      "model": "TM-m30III",
+      "partNumber": "C31CK50021",
+      "partNumbers": [],
+      "status": "manufacturer_spec_sheet_confirmed"
+    },
+    {
+      "profileId": "epson-tm-t88vii-interface-to-confirm",
+      "manufacturer": "Epson",
+      "model": "TM-T88VII",
+      "partNumber": null,
+      "partNumbers": [],
+      "status": "manufacturer_technical_reference_confirmed_sku_variant_required"
+    },
+    {
+      "profileId": "star-tsp143iv-x4",
+      "manufacturer": "Star Micronics",
+      "model": "TSP143IV X4",
+      "partNumber": null,
+      "partNumbers": [
+        "39473710",
+        "39473810"
+      ],
+      "status": "manufacturer_spec_sheet_confirmed"
+    },
+    {
+      "profileId": "star-tsp143iv-ue-usb-lan",
+      "manufacturer": "Star Micronics",
+      "model": "TSP143IV-UE",
+      "partNumber": null,
+      "partNumbers": [
+        "39473110",
+        "39473010"
+      ],
+      "status": "manufacturer_spec_sheet_confirmed"
+    },
+    {
+      "profileId": "hp-laserjet-m111w-7md68a",
+      "manufacturer": "HP",
+      "model": "LaserJet M111w",
+      "partNumber": "7MD68A",
+      "partNumbers": [],
+      "status": "manufacturer_datasheet_confirmed"
+    },
+    {
+      "profileId": "thefactory-hka80-panama-fiscal-special",
+      "manufacturer": "The Factory HKA",
+      "model": "HKA80",
+      "partNumber": "HKA80",
+      "partNumbers": [],
+      "status": "FISCAL_PROTOCOL_AND_ROLE_REQUIRE_VENDOR_CONFIRMATION"
+    }
+  ]
+}

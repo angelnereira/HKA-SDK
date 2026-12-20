@@ -1,0 +1,97 @@
+{
+  "manufacturer": "3nStar",
+  "marketingModel": "PPT305BT",
+  "exactPartNumber": "PPT305",
+  "deviceClass": "mobile_receipt_and_label_printer",
+  "status": "manufacturer_spec_sheet_confirmed",
+  "paper": {
+    "type": [
+      "continuous_receipt",
+      "gap_label",
+      "black_mark_label"
+    ],
+    "rollWidthRangeMm": [
+      20,
+      80
+    ],
+    "maxRollDiameterMm": 50,
+    "maxPrintableWidthMm": 72,
+    "resolutionDpi": 203,
+    "paperThicknessMm": [
+      0.06,
+      0.254
+    ]
+  },
+  "print": {
+    "maxSpeedMmPerSec": 70,
+    "commandSet": [
+      "CPCL",
+      "DPL",
+      "EPL",
+      "ESC_POS",
+      "TSPL",
+      "ZPL"
+    ],
+    "cutter": "not_documented_in_public_sheet",
+    "supports1D2D": true,
+    "sensors": [
+      "paper_out",
+      "cover_open",
+      "label_gap",
+      "black_mark"
+    ]
+  },
+  "interfaces": {
+    "usb": true,
+    "usbConnector": "USB-C charging/communications details verify by manual",
+    "bluetooth": true,
+    "bluetoothProfile": "not_published_in_spec_sheet",
+    "ethernet": false,
+    "wifi": false
+  },
+  "physical": {
+    "dimensionsMm": [
+      124,
+      108,
+      61
+    ],
+    "weightKg": 0.357,
+    "dropResistanceM": 1.5
+  },
+  "memory": {
+    "ramMb": 8,
+    "flashMb": 8,
+    "printheadLifeKm": 30
+  },
+  "platformsPublished": [
+    "Android",
+    "Windows",
+    "Linux",
+    "macOS"
+  ],
+  "connectors": [
+    "3nstar_android_sdk",
+    "3nstar_windows_sdk",
+    "escpos_after_transport_validation",
+    "cpcl_or_label_emulation_for_label_mode"
+  ],
+  "autodetect": {
+    "manufacturerStringMatch": true,
+    "modelMatch": "PPT305/PPT305BT",
+    "vidPidAllowlist": [],
+    "bluetoothAutoPair": false,
+    "requiresNativeSdkOrOSPairing": true
+  },
+  "unknowns": [
+    "Public spec sheet does not identify Bluetooth Classic vs BLE or SPP UUID.",
+    "Model page labels SKU PPT305 while product title carries PPT305BT; match both only after reading model/firmware."
+  ],
+  "sources": [
+    "R12",
+    "R13",
+    "R14"
+  ],
+  "profileId": "3nstar-ppt305bt",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

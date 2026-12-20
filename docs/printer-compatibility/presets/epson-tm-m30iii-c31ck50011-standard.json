@@ -1,0 +1,76 @@
+{
+  "manufacturer": "Epson",
+  "marketingModel": "TM-m30III",
+  "exactPartNumber": "C31CK50011",
+  "deviceClass": "receipt_printer",
+  "status": "manufacturer_spec_sheet_confirmed",
+  "paper": {
+    "type": "thermal_roll",
+    "nominalWidthsMm": [
+      80,
+      58
+    ],
+    "printableWidthsMm": {
+      "80": 72,
+      "58": 52.5
+    },
+    "printableDots": {
+      "80": 576,
+      "58": 420
+    },
+    "resolutionDpi": 203,
+    "rollDiameterMaxMm": 83,
+    "paperThicknessMicron": [
+      48,
+      80
+    ]
+  },
+  "print": {
+    "maxSpeedMmPerSec": 300,
+    "commandSet": [
+      "ESC_POS",
+      "ePOS_Print_XML",
+      "ePOS_Device_XML"
+    ],
+    "cutter": "partial_or_full_cut"
+  },
+  "interfaces": {
+    "usbA": true,
+    "usbB": true,
+    "usbC": true,
+    "ethernet": "10/100Base-TX",
+    "wifi": false,
+    "bluetooth": false,
+    "optionalWirelessUnit": "model/region-specific"
+  },
+  "sdkAndDrivers": [
+    "Epson_ePOS_SDK",
+    "OPOS_ADK",
+    "JavaPOS",
+    "Epson_APD",
+    "TM_Virtual_Port_Driver",
+    "Linux_TM_driver",
+    "Mac_driver"
+  ],
+  "connectors": [
+    "epson_epos",
+    "epson_escpos",
+    "epson_os_spooler"
+  ],
+  "autodetect": {
+    "ieee1284DeviceId": true,
+    "networkDiscovery": true,
+    "webConfig": true,
+    "nfcSetup": "supported_hardware_feature_not_automatically_available_to_all_clients",
+    "requiresSkuCheck": true
+  },
+  "skuNotes": "C31CK50011 white standard; C31CK50012 black standard. Confirm sales region and suffix.",
+  "sources": [
+    "R08",
+    "R09",
+    "R10"
+  ],
+  "profileId": "epson-tm-m30iii-c31ck50011-standard",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

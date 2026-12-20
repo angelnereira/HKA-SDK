@@ -1,0 +1,83 @@
+{
+  "manufacturer": "Star Micronics",
+  "marketingModel": "TSP143IV X4",
+  "exactPartNumbers": [
+    "39473710",
+    "39473810"
+  ],
+  "deviceClass": "receipt_printer",
+  "status": "manufacturer_spec_sheet_confirmed",
+  "paper": {
+    "type": "thermal_roll",
+    "nominalWidthsMm": [
+      80,
+      58,
+      40
+    ],
+    "printableWidthsMm": {
+      "80": 72,
+      "58": 50.8,
+      "40": null
+    },
+    "resolutionDpi": 203,
+    "rollDiameterMaxMm": 83,
+    "paperThicknessMm": [
+      0.049,
+      0.085
+    ]
+  },
+  "print": {
+    "maxSpeedMmPerSec": 250,
+    "commandSet": [
+      "StarPRNT",
+      "Star_Graphics_Mode"
+    ],
+    "escPos": "specific_SKU_only_confirm_before_enable",
+    "cutter": "partial_guillotine",
+    "supportsQr": "SDK/command support to confirm exact firmware and QR mode"
+  },
+  "interfaces": {
+    "usbC": true,
+    "ethernet": true,
+    "wifi": true,
+    "bluetooth": true,
+    "androidOpenAccessory": true,
+    "cloudPRNTNext": true
+  },
+  "reliability": {
+    "headLifeKm": 100,
+    "cutterCuts": 2000000,
+    "mcbfLines": 60000000
+  },
+  "sdkAndDrivers": [
+    "StarXpand_SDK",
+    "StarPRNT_SDK",
+    "Star_WebPRNT_Browser_Android",
+    "Star_PassPRNT",
+    "OPOS",
+    "JavaPOS",
+    "CUPS",
+    "CloudPRNTNext"
+  ],
+  "connectors": [
+    "starxpand",
+    "starprnt",
+    "star_webprnt",
+    "star_cloudprnt",
+    "star_escpos_only_if_exact_sku_supports_it"
+  ],
+  "autodetect": {
+    "star_sdk_discovery": true,
+    "networkDiscovery": true,
+    "bluetoothAutoPair": false,
+    "skuExactMatch": true
+  },
+  "skuNotes": "39473710 white X4; 39473810 gray X4. UE variants 39473110/39473010 are USB/LAN only, not X4.",
+  "sources": [
+    "R15",
+    "R16"
+  ],
+  "profileId": "star-tsp143iv-x4",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

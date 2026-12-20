@@ -1,0 +1,87 @@
+{
+  "manufacturer": "Epson",
+  "marketingModel": "TM-m30III",
+  "exactPartNumber": "C31CK50021",
+  "deviceClass": "receipt_printer",
+  "status": "manufacturer_spec_sheet_confirmed",
+  "paper": {
+    "type": "thermal_roll",
+    "nominalWidthsMm": [
+      80,
+      58
+    ],
+    "printableWidthsMm": {
+      "80": 72,
+      "58": 52.5
+    },
+    "printableDots": {
+      "80": 576,
+      "58": 420
+    },
+    "resolutionDpi": 203,
+    "rollDiameterMaxMm": 83,
+    "paperThicknessMicron": [
+      48,
+      80
+    ]
+  },
+  "print": {
+    "maxSpeedMmPerSec": 300,
+    "commandSet": [
+      "ESC_POS",
+      "ePOS_Print_XML",
+      "ePOS_Device_XML"
+    ],
+    "cutter": "partial_or_full_cut"
+  },
+  "interfaces": {
+    "usbA": true,
+    "usbB": true,
+    "usbC": true,
+    "ethernet": "10/100Base-TX",
+    "wifi": "802.11 a/b/g/n/ac (country-dependent)",
+    "bluetooth": "Bluetooth 5.0 Dual Mode",
+    "bluetoothConcurrentConnections": 1,
+    "registeredPairingsMax": 8
+  },
+  "bluetoothNotes": [
+    "Classic and LE modes exist; configured security/communication mode matters.",
+    "LE support documented for iOS and Android; Epson asks developers to contact regional sales for Android LE connection details.",
+    "LE can cause intermittent printing for high data throughput; prefer Ethernet/USB for large graphics and required QR output."
+  ],
+  "sdkAndDrivers": [
+    "Epson_ePOS_SDK",
+    "OPOS_ADK",
+    "JavaPOS",
+    "Epson_APD",
+    "TM_Virtual_Port_Driver",
+    "Linux_TM_driver",
+    "Mac_driver",
+    "Epson_TM_Utility"
+  ],
+  "connectors": [
+    "epson_epos",
+    "epson_escpos",
+    "epson_os_spooler",
+    "epson_bluetooth_sdk"
+  ],
+  "autodetect": {
+    "networkDiscovery": true,
+    "bluetoothAdvertisedNames": [
+      "TM-m30III_xxxxxx",
+      "TM-m30III_xxxxxx-L"
+    ],
+    "bluetoothAutoPair": false,
+    "nfcSetup": "device-assisted",
+    "requiresSkuCheck": true
+  },
+  "skuNotes": "C31CK50021 white Wi-Fi+Bluetooth; C31CK50022 black Wi-Fi+Bluetooth per manufacturer spec sheet. Regional SKUs may differ.",
+  "sources": [
+    "R08",
+    "R09",
+    "R10"
+  ],
+  "profileId": "epson-tm-m30iii-c31ck50021-wifi-bluetooth",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

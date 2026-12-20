@@ -1,0 +1,76 @@
+{
+  "manufacturer": "Xprinter",
+  "marketingModel": "XP-T80A",
+  "exactPartNumber": "XP-T80A",
+  "deviceClass": "receipt_printer",
+  "status": "manufacturer_spec_confirmed_candidate_not_equivalent_to_local_t80_without_label_match",
+  "paper": {
+    "type": "direct_thermal_roll",
+    "nominalWidthMm": 79.5,
+    "toleranceMm": 0.5,
+    "maxRollDiameterMm": 80,
+    "printableWidthMm": 72,
+    "printableDots": null,
+    "resolutionDpi": 203,
+    "thicknessMm": [
+      0.06,
+      0.08
+    ]
+  },
+  "print": {
+    "maxSpeedMmPerSec": 200,
+    "commandSet": "manufacturer_commands_ESC_POS_confirmation_required",
+    "lineSpacingMm": 3.75,
+    "supportsQr": true,
+    "supports1DBarcode": true,
+    "cutter": "partial_cut",
+    "columns": {
+      "fontA": [
+        42,
+        48
+      ],
+      "fontB": [
+        56,
+        64
+      ]
+    }
+  },
+  "interfaces": {
+    "standardOptions": [
+      "USB",
+      "Ethernet",
+      "USB+Ethernet"
+    ],
+    "optionalCombinations": [
+      "USB+Serial",
+      "USB+Bluetooth/WiFi"
+    ],
+    "actualCombinationMustBeReadFromSku": true
+  },
+  "platformsPublished": [
+    "Windows",
+    "Linux",
+    "Android_not_explicitly_in_page_verify"
+  ],
+  "connectors": [
+    "xprinter_native_or_escpos_after_command_test"
+  ],
+  "autodetect": {
+    "manufacturerStringMatch": true,
+    "modelMatch": "XP-T80A",
+    "vidPidAllowlist": [],
+    "requiresExactModelAndInterfaceConfirmation": true
+  },
+  "unknowns": [
+    "The manufacturer page does not publish a downloadable programming manual on the product page.",
+    "Do not assume this is the reseller-listed T80.",
+    "Whether the standard USB+LAN option is shipped as one combined interface or different SKU variants must be confirmed at purchase."
+  ],
+  "sources": [
+    "R03",
+    "R05"
+  ],
+  "profileId": "xprinter-xp-t80a-vendor-candidate",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

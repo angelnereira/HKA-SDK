@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tfhka:printer-preset.schema:1.0.0",
+  "title": "PrinterPreset",
+  "type": "object",
+  "required": [
+    "profileId",
+    "schemaVersion",
+    "manufacturer",
+    "marketingModel",
+    "deviceClass",
+    "status",
+    "print",
+    "interfaces",
+    "sources"
+  ],
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "paper"
+          ]
+        },
+        {
+          "required": [
+            "media"
+          ]
+        },
+        {
+          "required": [
+            "brochureTechnicalValues"
+          ]
+        }
+      ]
+    }
+  ],
+  "properties": {
+    "profileId": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "catalogVersion": {
+      "type": "string"
+    },
+    "manufacturer": {
+      "type": "string"
+    },
+    "marketingModel": {
+      "type": "string"
+    },
+    "exactPartNumber": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exactPartNumbers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "deviceClass": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "paper": {
+      "type": "object"
+    },
+    "print": {
+      "type": "object"
+    },
+    "interfaces": {
+      "type": "object"
+    },
+    "connectors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "autodetect": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

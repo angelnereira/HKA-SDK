@@ -1,0 +1,61 @@
+{
+  "manufacturer": "Epson",
+  "marketingModel": "TM-T20III",
+  "exactPartNumber": "C31CH51001",
+  "deviceClass": "receipt_printer",
+  "status": "manufacturer_technical_reference_confirmed_sku_variant_needs_label_check",
+  "paper": {
+    "type": "thermal_roll",
+    "nominalWidthsMm": [
+      80,
+      58
+    ],
+    "printableWidthsMm": {
+      "80": 72.0,
+      "58": 52.5
+    },
+    "printableDots": {
+      "80": 576,
+      "58": 420
+    },
+    "resolutionDpi": 203,
+    "lineSpacingMm": 3.75
+  },
+  "print": {
+    "maxSpeedMmPerSec": 250,
+    "commandSet": [
+      "ESC_POS",
+      "ePOS_Print_XML",
+      "ePOS_Device_XML"
+    ],
+    "cutter": "partial_cut",
+    "statusMonitoring": "Epson_ESC_POS_status_and_driver_or_ePOS"
+  },
+  "interfaces": {
+    "usb": true,
+    "serial": "RS232",
+    "ethernet": false,
+    "bluetooth": false,
+    "wifi": "optional_external_wireless_unit"
+  },
+  "skuNotes": "C31CH51001 is the Serial+USB variant. Confirm printed model label before enabling profile.",
+  "connectors": [
+    "epson_apd_or_os_spooler",
+    "epson_epos",
+    "epson_escpos"
+  ],
+  "autodetect": {
+    "usbDeviceEnumeration": true,
+    "ieee1284DeviceId": true,
+    "networkDiscovery": false,
+    "requiresPartNumberOrInterfaceConfirmation": true,
+    "vidPidAllowlist": []
+  },
+  "sources": [
+    "R06",
+    "R07"
+  ],
+  "profileId": "epson-tm-t20iii-c31ch51001-serial-usb",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

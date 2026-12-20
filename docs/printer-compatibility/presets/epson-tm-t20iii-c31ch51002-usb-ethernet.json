@@ -1,0 +1,60 @@
+{
+  "manufacturer": "Epson",
+  "marketingModel": "TM-T20III",
+  "exactPartNumber": "C31CH51002",
+  "deviceClass": "receipt_printer",
+  "status": "part_number_observed_in_regional_datasheet_secondary_confirmation_required",
+  "paper": {
+    "type": "thermal_roll",
+    "nominalWidthsMm": [
+      80,
+      58
+    ],
+    "printableWidthsMm": {
+      "80": 72.1,
+      "58": 52.6
+    },
+    "printableDots": {
+      "80": 576,
+      "58": 420
+    },
+    "resolutionDpi": 203,
+    "lineSpacingMm": 3.75
+  },
+  "print": {
+    "maxSpeedMmPerSec": 250,
+    "commandSet": [
+      "ESC_POS",
+      "ePOS_Print_XML",
+      "ePOS_Device_XML"
+    ],
+    "cutter": "partial_cut"
+  },
+  "interfaces": {
+    "usb": true,
+    "serial": false,
+    "ethernet": true,
+    "bluetooth": false,
+    "wifi": "optional_external_wireless_unit"
+  },
+  "skuNotes": "Confirm region-specific SKU/connector panel. Do not infer Ethernet from model family alone.",
+  "connectors": [
+    "epson_apd_or_os_spooler",
+    "epson_epos",
+    "epson_escpos"
+  ],
+  "autodetect": {
+    "usbDeviceEnumeration": true,
+    "ieee1284DeviceId": true,
+    "networkDiscovery": "if ethernet model",
+    "requiresPartNumberOrInterfaceConfirmation": true,
+    "vidPidAllowlist": []
+  },
+  "sources": [
+    "R06",
+    "R07"
+  ],
+  "profileId": "epson-tm-t20iii-c31ch51002-usb-ethernet",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

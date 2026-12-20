@@ -1,0 +1,62 @@
+{
+  "manufacturer": "The Factory HKA",
+  "marketingModel": "HKA80",
+  "exactPartNumber": "HKA80",
+  "deviceClass": "fiscal_printer_special",
+  "status": "FISCAL_PROTOCOL_AND_ROLE_REQUIRE_VENDOR_CONFIRMATION",
+  "publicPanamaProductClaims": {
+    "fiscalMemoryZReports": 2000,
+    "electronicAuditMemoryGb": 2,
+    "connections": [
+      "USB",
+      "Serial"
+    ]
+  },
+  "interfaces": {
+    "usb": "HKA Panama product page claim",
+    "serial": "HKA Panama product page claim",
+    "ethernet": "brochure_only_unverified_for_panama_fiscal_firmware",
+    "wifi": "brochure_only_unverified_for_panama_fiscal_firmware",
+    "bluetooth": null
+  },
+  "print": {
+    "technology": "thermal_claimed_by_brochure_only",
+    "fiscalCommandSet": "unknown_pending_HKA_Panama_programming_manual",
+    "cutter": "not_verified_for_panama_fiscal_firmware"
+  },
+  "brochureTechnicalValues": {
+    "resolutionDpi": 203,
+    "printWidthMm": 72,
+    "speedMmPerSec": 250,
+    "paperWidthsMm": [
+      79.5,
+      57.5
+    ],
+    "interfaces": [
+      "RS232",
+      "USB",
+      "cash_drawer",
+      "Ethernet_default",
+      "WiFi_optional",
+      "parallel_optional"
+    ],
+    "commandEmulation": "ESC/POS"
+  },
+  "criticalConflict": "The HKA Panama product page describes HKA80 as a fiscal printer with fiscal memory/audit log; the HKA brochure describes a generic POS thermal printer and ESC/POS. Do not infer fiscal command compatibility from the brochure. Obtain exact Panama fiscal firmware/protocol, SDK/driver, permitted commands, legal status and model code from HKA before implementing.",
+  "connectors": [
+    "hka_official_fiscal_driver_or_sdk_only",
+    "no_raw_escpos_fiscal_fallback"
+  ],
+  "autodetect": {
+    "allowedOnlyIfVendorDriverInstalled": true,
+    "requiresFirmwareAndFiscalSerialValidation": true,
+    "neverAutoClassifyByNameOnly": true
+  },
+  "sources": [
+    "R18",
+    "R19"
+  ],
+  "profileId": "thefactory-hka80-panama-fiscal-special",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

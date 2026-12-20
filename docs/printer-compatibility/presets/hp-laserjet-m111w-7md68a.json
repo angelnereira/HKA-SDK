@@ -1,0 +1,71 @@
+{
+  "manufacturer": "HP",
+  "marketingModel": "LaserJet M111w",
+  "exactPartNumber": "7MD68A",
+  "deviceClass": "office_laser_printer",
+  "status": "manufacturer_datasheet_confirmed",
+  "media": {
+    "sizes": [
+      "A4",
+      "A5",
+      "A6",
+      "C5",
+      "DL",
+      "custom"
+    ],
+    "weightGsm": [
+      65,
+      120
+    ],
+    "trayCapacitySheets": 150,
+    "outputCapacitySheets": 100,
+    "marginsMm": {
+      "top": 2,
+      "bottom": 2,
+      "left": 2,
+      "right": 2
+    }
+  },
+  "print": {
+    "technology": "monochrome_laser",
+    "resolutionDpi": 600,
+    "speedA4Ppm": 20,
+    "languages": [
+      "PCLm",
+      "PCLmS",
+      "URF",
+      "PWG"
+    ]
+  },
+  "interfaces": {
+    "usb2": true,
+    "wifi": "802.11 b/g/n 2.4GHz",
+    "wifiDirect": true,
+    "bluetooth": false,
+    "ethernet": false,
+    "mobile": [
+      "HP_Smart",
+      "AirPrint",
+      "Mopria"
+    ]
+  },
+  "connectors": [
+    "windows_spooler",
+    "cups_or_os_spooler",
+    "ipp_airprint_mopria"
+  ],
+  "autodetect": {
+    "usbOsEnumeration": true,
+    "bonjourMdns": true,
+    "wsDiscovery": true,
+    "snmpReadOnly": true,
+    "wifiDirect": true,
+    "bluetoothAutoPair": false
+  },
+  "sources": [
+    "R17"
+  ],
+  "profileId": "hp-laserjet-m111w-7md68a",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

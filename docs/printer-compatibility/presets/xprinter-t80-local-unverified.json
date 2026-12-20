@@ -1,0 +1,44 @@
+{
+  "manufacturer": "Xprinter (as listed by reseller)",
+  "marketingModel": "T80",
+  "exactPartNumber": null,
+  "deviceClass": "receipt_printer",
+  "status": "DO_NOT_AUTO_MATCH_UNVERIFIED_RESELLER_ALIAS",
+  "paper": {
+    "type": "direct_thermal_roll",
+    "nominalWidthMm": 80,
+    "printableWidthMm": null,
+    "printableDots": null,
+    "resolutionDpi": null
+  },
+  "print": {
+    "maxSpeedMmPerSec": 250,
+    "commandSet": "unknown",
+    "supportsQr": null,
+    "cutter": "automatic_claimed_by_reseller"
+  },
+  "interfaces": {
+    "usb": true,
+    "ethernet": true,
+    "bluetooth": null,
+    "wifi": null
+  },
+  "claimProvenance": {
+    "paperWidth": "retailer_listing",
+    "speedMmPerSec": "retailer_listing",
+    "interfaces": "retailer_listing"
+  },
+  "autodetect": {
+    "allowed": false,
+    "reason": "Retailer calls it Xprinter T80 but does not publish OEM model/part number; do not bind to XP-T80A without label verification."
+  },
+  "unknowns": [
+    "Exact Xprinter OEM model/part number, firmware, print width, DPI, command set, status protocol and USB descriptors."
+  ],
+  "sources": [
+    "R05"
+  ],
+  "profileId": "xprinter-t80-local-unverified",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

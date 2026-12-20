@@ -1,0 +1,79 @@
+{
+  "manufacturer": "Xprinter",
+  "marketingModel": "XP-P503A",
+  "exactPartNumber": "XP-P503A",
+  "deviceClass": "mobile_receipt_printer",
+  "status": "manufacturer_spec_confirmed_profile_candidate",
+  "paper": {
+    "type": "direct_thermal_roll",
+    "nominalWidthMm": 58,
+    "maxRollDiameterMm": null,
+    "printableWidthMm": 48,
+    "printableDots": null,
+    "resolutionDpi": null,
+    "widthSourceNote": "48 mm print width and 58 mm media published; DPI is not stated in the current official product table reviewed."
+  },
+  "print": {
+    "maxSpeedMmPerSec": 70,
+    "commandSet": "ESC_POS",
+    "lineSpacingMm": 3.75,
+    "supportsQr": true,
+    "supportsPdf417": true,
+    "supportsImageRaster": true,
+    "cutter": "manual_or_model_specific_unknown"
+  },
+  "interfaces": {
+    "usb": {
+      "available": true,
+      "usbClass": "unknown_until_usb_descriptors_observed"
+    },
+    "bluetooth": {
+      "available": true,
+      "profile": "not_published_by_manufacturer",
+      "pairing": "OS-native-pairing-required"
+    },
+    "ethernet": false,
+    "wifi": false
+  },
+  "platformsPublished": [
+    "Windows",
+    "Linux",
+    "Android",
+    "iOS"
+  ],
+  "power": {
+    "battery": "3.7V 2600mAh",
+    "charging": "5V/1A"
+  },
+  "connectors": [
+    "xprinter_native_sdk",
+    "xprinter_escpos"
+  ],
+  "autodetect": {
+    "manufacturerStringMatch": true,
+    "modelMatch": "XP-P503A",
+    "vidPidAllowlist": [],
+    "serialNumberRead": true,
+    "bluetoothTransportAutoPair": false,
+    "requiresUserConfirmation": true
+  },
+  "presetDefaults": {
+    "rasterMode": "monochrome_1bit",
+    "targetDensity": 0.5,
+    "feedAfterJobLines": 3,
+    "cutCommand": "disabled_unless_confirmed",
+    "qrMode": "raster_image_unless_native_qr_confirmed"
+  },
+  "unknowns": [
+    "Exact Bluetooth transport/profile (Classic SPP vs BLE) is not specified on public product page.",
+    "Official product page does not state DPI or exact dot width.",
+    "Do not assume the generic model shares USB VID/PID or Bluetooth behavior with OEM variants."
+  ],
+  "sources": [
+    "R01",
+    "R02"
+  ],
+  "profileId": "xprinter-xp-p503a",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

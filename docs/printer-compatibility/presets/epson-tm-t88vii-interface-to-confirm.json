@@ -1,0 +1,74 @@
+{
+  "manufacturer": "Epson",
+  "marketingModel": "TM-T88VII",
+  "exactPartNumber": null,
+  "deviceClass": "high_volume_receipt_printer",
+  "status": "manufacturer_technical_reference_confirmed_sku_variant_required",
+  "paper": {
+    "type": "thermal_roll",
+    "nominalWidthsMm": [
+      80,
+      58
+    ],
+    "printableWidthsMm": {
+      "80": 72.2,
+      "58": 50.8
+    },
+    "printableDots": {
+      "80": 512,
+      "58": 360
+    },
+    "resolutionDpi": 180,
+    "rollDiameterMaxMm": 83
+  },
+  "print": {
+    "maxSpeedMmPerSec": {
+      "80": 500,
+      "58": 450
+    },
+    "notes": "Speed drops for high density, barcode/2D and raster graphics; use conservative rate for fiscal QR/bitmap print.",
+    "commandSet": [
+      "ESC_POS",
+      "ePOS_Print_XML",
+      "ePOS_Device_XML"
+    ],
+    "cutter": "partial_cut"
+  },
+  "interfaces": {
+    "usb": "USB 2.0 full-speed",
+    "ethernet": "10/100Base-TX on fixed-interface models",
+    "serial": "RS232 on alternate model",
+    "parallel": "IEEE1284 on alternate model",
+    "wifi": "optional wireless LAN unit",
+    "bluetooth": false
+  },
+  "sdkAndDrivers": [
+    "Epson_ePOS_SDK",
+    "OPOS_ADK",
+    "JavaPOS",
+    "Epson_APD",
+    "Mac_driver",
+    "Linux_TM_driver"
+  ],
+  "connectors": [
+    "epson_epos",
+    "epson_escpos",
+    "epson_os_spooler"
+  ],
+  "autodetect": {
+    "ieee1284DeviceId": true,
+    "networkDiscovery": true,
+    "requiresInterfaceSkuConfirmation": true,
+    "vidPidAllowlist": []
+  },
+  "unknowns": [
+    "Must record exact part number because built-in interfaces vary by model.",
+    "No Bluetooth included as standard in the technical reference reviewed."
+  ],
+  "sources": [
+    "R11"
+  ],
+  "profileId": "epson-tm-t88vii-interface-to-confirm",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}

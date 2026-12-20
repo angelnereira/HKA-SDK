@@ -1,0 +1,68 @@
+{
+  "manufacturer": "Star Micronics",
+  "marketingModel": "TSP143IV-UE",
+  "exactPartNumbers": [
+    "39473110",
+    "39473010"
+  ],
+  "deviceClass": "receipt_printer",
+  "status": "manufacturer_spec_sheet_confirmed",
+  "paper": {
+    "type": "thermal_roll",
+    "nominalWidthsMm": [
+      80,
+      58,
+      40
+    ],
+    "printableWidthsMm": {
+      "80": 72,
+      "58": 50.8,
+      "40": null
+    },
+    "resolutionDpi": 203,
+    "rollDiameterMaxMm": 83
+  },
+  "print": {
+    "maxSpeedMmPerSec": 250,
+    "commandSet": [
+      "StarPRNT"
+    ],
+    "escPos": "check_exact_EscPOS_SKU_before_enabling"
+  },
+  "interfaces": {
+    "usbC": true,
+    "usbA": true,
+    "ethernet": true,
+    "wifi": false,
+    "bluetooth": false,
+    "androidOpenAccessory": true
+  },
+  "sdkAndDrivers": [
+    "StarXpand_SDK",
+    "StarPRNT_SDK",
+    "OPOS",
+    "JavaPOS",
+    "CUPS",
+    "Star_WebPRNT",
+    "Star_PassPRNT"
+  ],
+  "connectors": [
+    "starxpand",
+    "starprnt",
+    "star_escpos_only_if_exact_sku_supports_it"
+  ],
+  "autodetect": {
+    "star_sdk_discovery": true,
+    "networkDiscovery": true,
+    "bluetoothAutoPair": false,
+    "skuExactMatch": true
+  },
+  "skuNotes": "39473110 white UE; 39473010 gray UE. Do not claim Wi-Fi/Bluetooth on UE variant.",
+  "sources": [
+    "R15",
+    "R16"
+  ],
+  "profileId": "star-tsp143iv-ue-usb-lan",
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2026-12-20"
+}
