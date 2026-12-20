@@ -11,10 +11,14 @@ package gateway
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
+	"sync"
+	"time"
 
 	hka "github.com/angelnereira/hka-sdk"
 	"github.com/angelnereira/hka-sdk/catalog"
@@ -23,14 +27,24 @@ import (
 	"github.com/angelnereira/hka-sdk/validate"
 )
 
+type idemEntry struct {
+	inflight  bool
+	status    int
+	body      []byte
+	createdAt time.Time
+}
+
 // Handler holds the dependencies for the gateway HTTP handlers.
 type Handler struct {
 	client *hka.Client
+
+	idemMu sync.Mutex
+	idem   map[string]idemEntry
 }
 
 // NewHandler builds a gateway backed by the given HKA client.
 func NewHandler(client *hka.Client) *Handler {
-	return &Handler{client: client}
+	return &Handler{client: client, idem: make(map[string]idemEntry)}
 }
 
 // Routes returns an http.Handler with every endpoint registered.
@@ -156,24 +170,110 @@ func (h *Handler) buildOnly(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, doc)
 }
 
+const idemTTL = 24 * time.Hour
+
+func (h *Handler) idemKey(creds hka.Credentials, key string) string {
+	sum := sha256.Sum256([]byte(creds.TokenEmpresa + "\x00" + key))
+	return hex.EncodeToString(sum[:])
+}
+
+func (h *Handler) idemGet(key string) (idemEntry, bool) {
+	h.idemMu.Lock()
+	defer h.idemMu.Unlock()
+	e, ok := h.idem[key]
+	if !ok {
+		return idemEntry{}, false
+	}
+	if time.Since(e.createdAt) > idemTTL {
+		delete(h.idem, key)
+		return idemEntry{}, false
+	}
+	return e, true
+}
+
+func (h *Handler) idemSetInflight(key string) bool {
+	h.idemMu.Lock()
+	defer h.idemMu.Unlock()
+	// limpieza oportunista
+	if len(h.idem) > 10000 {
+		cutoff := time.Now().Add(-idemTTL)
+		for k, v := range h.idem {
+			if v.createdAt.Before(cutoff) {
+				delete(h.idem, k)
+			}
+		}
+	}
+	if e, ok := h.idem[key]; ok && time.Since(e.createdAt) <= idemTTL {
+		return false // ya existe (inflight o done)
+	}
+	h.idem[key] = idemEntry{inflight: true, createdAt: time.Now()}
+	return true
+}
+
+func (h *Handler) idemSetDone(key string, status int, body []byte) {
+	h.idemMu.Lock()
+	h.idem[key] = idemEntry{status: status, body: append([]byte(nil), body...), createdAt: time.Now()}
+	h.idemMu.Unlock()
+}
+
+func (h *Handler) idemClear(key string) {
+	h.idemMu.Lock()
+	delete(h.idem, key)
+	h.idemMu.Unlock()
+}
+
 func (h *Handler) send(w http.ResponseWriter, r *http.Request) {
 	creds, ok := credsFrom(w, r)
 	if !ok {
 		return
 	}
+	idemHeader := r.Header.Get("Idempotency-Key")
+	var idem string
+	if idemHeader != "" {
+		idem = h.idemKey(creds, idemHeader)
+		if e, ok := h.idemGet(idem); ok {
+			if e.inflight {
+				writeJSON(w, http.StatusConflict, errResp("duplicate request in flight for this Idempotency-Key; reconcile before retrying"))
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Header().Set("X-Idempotency-Replayed", "true")
+			w.WriteHeader(e.status)
+			_, _ = w.Write(e.body)
+			return
+		}
+		if !h.idemSetInflight(idem) {
+			writeJSON(w, http.StatusConflict, errResp("duplicate request in flight for this Idempotency-Key; reconcile before retrying"))
+			return
+		}
+	}
+
 	data, err := readBody(w, r)
 	if err != nil {
+		if idem != "" { h.idemClear(idem) }
 		writeJSON(w, http.StatusBadRequest, errResp("error reading body: "+err.Error()))
 		return
 	}
 	doc, err := docbuilder.FromJSON(data)
 	if err != nil {
+		if idem != "" { h.idemClear(idem) }
 		writeBuildError(w, err)
 		return
 	}
 	resp, err := h.client.Send(r.Context(), creds, doc)
 	if err != nil {
+		// No cachear errores transitorios: permitir reconciliación/reintento controlado.
+		if idem != "" { h.idemClear(idem) }
 		writeClientError(w, err)
+		return
+	}
+	// Cachear solo respuesta exitosa del servicio.
+	if idem != "" {
+		body, _ := json.Marshal(resp)
+		h.idemSetDone(idem, http.StatusOK, body)
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(body)
 		return
 	}
 	writeJSON(w, http.StatusOK, resp)
