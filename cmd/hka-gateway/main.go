@@ -24,13 +24,14 @@ func main() {
 	addr := envOr("ADDR", ":8080")
 	endpoint := os.Getenv("HKA_ENDPOINT") // empty -> demo endpoint
 
+	restBase := os.Getenv("HKA_REST_BASE")
 	var client *hka.Client
 	if endpoint == "" {
 		client = hka.NewDemo()
 		log.Printf("hka-gateway: using HKA demo endpoint")
 	} else {
-		client = hka.New(&hka.Config{Endpoint: endpoint, Timeout: 60 * time.Second})
-		log.Printf("hka-gateway: using HKA endpoint %s", endpoint)
+		client = hka.New(&hka.Config{Endpoint: endpoint, RESTBase: restBase, Timeout: 60 * time.Second})
+		log.Printf("hka-gateway: using HKA endpoint %s (rest=%s)", endpoint, restBase)
 	}
 
 	h := gateway.NewHandler(client)

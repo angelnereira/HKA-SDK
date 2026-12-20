@@ -1,0 +1,29 @@
+# HKA-SDK (Panamá) — Contexto para IA
+
+> SDK Go + gateway REST/JSON para facturación electrónica DGI Panamá vía The Factory HKA (PAC). Este repo es **SDK/gateway, no UI**.
+
+## Usar primero
+- OpenAPI gateway (ejecutable): ./openapi.yaml
+- Swagger 2.0 gateway: ./swagger.json
+- Catálogo de APIs: ./docs/API_CATALOG.md
+- Autenticación: ./docs/AUTHENTICATION.md
+- Serverless/functions: ./docs/SERVERLESS.md
+- Guía integración IA: ./docs/AI_INTEGRATION.md
+- UX/Workflows para UI (flujos API + estados): ./docs/UX_WORKFLOWS.md
+- Workflows machine-readable: ./docs/workflows.catalog.json
+- Catálogos fiscales/formato: ./docs/CATALOGS.md
+- Contrato upstream HKA REST (referencia, confirmar con Postman/WSDL): ./docs/api/openapi-hka-provider-rest.yaml
+
+## Flujo seguro
+1. POST /v1/documents/build (valida, calcula totales, no envía)
+2. Confirmación humana
+3. POST /v1/documents/send (headers X-HKA-Token-Empresa / X-HKA-Token-Password)
+4. POST /v1/documents/status (confirmar estado fiscal antes de declarar autorizada)
+5. Persistir CUFE/protocolo/respuesta/raw
+
+## Reglas
+- No exponer tokens en prompts/logs.
+- No inventar campos fuera de spec; si 422 corregir fields[].
+- Antes de reintentar send consultar status por clave (anti-duplicidad).
+- Separar estados: técnico / fiscal / entrega.
+- Códigos: tipo 01..10; ITBMS 00/01/02/03; cliente contribuyente/consumidorFinal/gobierno/extranjero.

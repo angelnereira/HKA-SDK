@@ -13,6 +13,7 @@
 package hka
 
 import (
+	"strings"
 	"context"
 	"fmt"
 	"time"
@@ -42,12 +43,16 @@ var soapActions = map[string]string{
 	"EnvioCorreo":        "http://tempuri.org/IService/EnvioCorreo",
 	"RastreoCorreo":      "http://tempuri.org/IService/RastreoCorreo",
 	"ConsultarRucDV":     "http://tempuri.org/IService/ConsultarRucDV",
+	"ListaDocumentos":    "http://tempuri.org/IService/ListaDocumentos",
 }
 
 // Config holds optional configuration for Client construction.
 type Config struct {
 	// Endpoint overrides the default demo URL. Use this to point to production.
 	Endpoint string
+	// RESTBase is the HKA REST API base URL (e.g. https://integracion.thefactoryhka.com.pa/api).
+	// Required for REST-only methods like ListaDocumentos.
+	RESTBase string
 	// Timeout overrides the default 30-second HTTP timeout.
 	Timeout time.Duration
 	// Retries specifies the number of attempts on transient network failures.
@@ -62,6 +67,7 @@ type Config struct {
 // shared across goroutines and tenants. Credentials are per-call.
 type Client struct {
 	http       *internal.HTTPClient
+	restBase   string
 	retries    int
 	retryDelay time.Duration
 }
@@ -87,8 +93,13 @@ func New(cfg *Config) *Client {
 			retryDelay = cfg.RetryDelay
 		}
 	}
+	restBase := ""
+	if cfg != nil {
+		restBase = strings.TrimRight(cfg.RESTBase, "/")
+	}
 	return &Client{
 		http:       internal.NewHTTPClient(endpoint, timeout),
+		restBase:   restBase,
 		retries:    retries,
 		retryDelay: retryDelay,
 	}
@@ -365,6 +376,38 @@ func (c *Client) QueryRUC(ctx context.Context, creds Credentials, rucType types.
 	}
 	resp := soap.ParseRUCResponse(raw)
 	if !resp.Code.IsSuccess() {
+		return nil, &HKAError{Code: resp.Code, Message: resp.Message, Raw: string(raw)}
+	}
+	return resp, nil
+}
+
+// ListDocuments queries emitted documents (max 7-day window per HKA docs).
+// Uses HKA REST API (ListaDocumentos is REST-only; SOAP WSDL does not expose it).
+// Requires Config.RESTBase.
+func (c *Client) ListDocuments(ctx context.Context, creds Credentials, req types.ListDocumentsRequest) (*types.ListDocumentsResponse, error) {
+	if err := validate.Credentials(creds); err != nil {
+		return nil, err
+	}
+	if c.restBase != "" {
+		resp, err := c.listDocumentsREST(ctx, creds, req)
+		if err != nil {
+			// 102 = no documents found (not an error for list)
+			if he, ok := err.(*HKAError); ok && string(he.Code) == "102" {
+				return &types.ListDocumentsResponse{Code: he.Code, Message: he.Message, Total: 0}, nil
+			}
+			return nil, err
+		}
+		return resp, nil
+	}
+	// fallback: attempt SOAP (will fail on HKA Panama SOAP which lacks this op)
+	envelope := soap.BuildListaDocumentosEnvelope(creds.TokenEmpresa, creds.TokenPassword,
+		req.CodigoSucursal, req.PtoFacturacion, req.TipoDocumento, req.FechaInicio, req.FechaFin, req.PaginaActual)
+	raw, err := c.postWithRetry(ctx, soapActions["ListaDocumentos"], envelope)
+	if err != nil {
+		return nil, &NetworkError{Cause: err}
+	}
+	resp := soap.ParseListDocumentsResponse(raw)
+	if !resp.Code.IsSuccess() && string(resp.Code) != "102" {
 		return nil, &HKAError{Code: resp.Code, Message: resp.Message, Raw: string(raw)}
 	}
 	return resp, nil

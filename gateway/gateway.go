@@ -52,6 +52,7 @@ func (h *Handler) Routes() http.Handler {
 	mux.HandleFunc("POST /v1/documents/pdf", h.downloadPDF)
 	mux.HandleFunc("POST /v1/documents/email", h.sendEmail)
 	mux.HandleFunc("POST /v1/email/track", h.trackEmail)
+	mux.HandleFunc("POST /v1/documents/list", h.listDocuments)
 	mux.HandleFunc("GET /v1/folios", h.folios)
 	mux.HandleFunc("POST /v1/ruc/query", h.queryRUC)
 
@@ -263,6 +264,23 @@ func (h *Handler) queryRUC(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resp, err := h.client.QueryRUC(r.Context(), creds, types.RUCType(body.Tipo), body.RUC)
+	if err != nil {
+		writeClientError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, resp)
+}
+
+func (h *Handler) listDocuments(w http.ResponseWriter, r *http.Request) {
+	creds, ok := credsFrom(w, r)
+	if !ok {
+		return
+	}
+	var body types.ListDocumentsRequest
+	if !decode(w, r, &body) {
+		return
+	}
+	resp, err := h.client.ListDocuments(r.Context(), creds, body)
 	if err != nil {
 		writeClientError(w, err)
 		return

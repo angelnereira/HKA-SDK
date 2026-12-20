@@ -97,3 +97,39 @@ type BaseResponse struct {
 	Result  string     `json:"result,omitempty"`
 	Message string     `json:"message"`
 }
+
+// ListDocumentsRequest filters documents for ListaDocumentos.
+// Date range must be <= 7 calendar days (HKA rule). PaginaActual starts at 1.
+type ListDocumentsRequest struct {
+	CodigoSucursal   string `json:"codigoSucursal,omitempty"`
+	PtoFacturacion   string `json:"ptoFacturacion,omitempty"`
+	TipoDocumento    string `json:"tipoDocumento,omitempty"`
+	FechaInicio      string `json:"fechaInicio,omitempty"`
+	FechaFin         string `json:"fechaFin,omitempty"`
+	PaginaActual     int    `json:"paginaActual,omitempty"`
+	NumeroDocumento  string `json:"numeroDocumento,omitempty"`
+}
+
+// ListDocumentsResponse is the typed response from ListDocuments().
+type ListDocumentsResponse struct {
+	Code       ReturnCode         `json:"code"`
+	Message    string             `json:"message"`
+	Result     string             `json:"result,omitempty"`
+	Total      any                `json:"total,omitempty"`
+	Documentos []DocumentListItem `json:"documentos,omitempty"`
+}
+
+// DocumentListItem is a document entry returned by ListaDocumentos.
+type DocumentListItem struct {
+	TipoDocumento            string `json:"tipoDocumento,omitempty"`
+	NumeroDocumentoFiscal    string `json:"numeroDocumentoFiscal,omitempty"`
+	FechaEmisionDocumento    string `json:"fechaEmisionDocumento,omitempty"`
+	TipoEmision              string `json:"tipoEmision,omitempty"`
+	CUFE                     string `json:"cufe,omitempty"`
+	QR                       string `json:"qr,omitempty"`
+	NumeroProtocoloAutorizacion string `json:"numeroProtocoloAutorizacion,omitempty"`
+	FechaAutorizacion        string `json:"fechaAutorizacion,omitempty"`
+	FechaRecepcionDocumento  string `json:"fechaRecepcionDocumento,omitempty"`
+	EstatusDocumento         string `json:"estatusDocumento,omitempty"`
+	InfoInteres              string `json:"infoInteres,omitempty"`
+}

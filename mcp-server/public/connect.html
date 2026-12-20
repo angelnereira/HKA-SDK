@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vincular The Factory HKA</title>
+  <link rel="stylesheet" href="/assets/connect.css">
+  <script src="/assets/connect.js" defer></script>
+</head>
+<body>
+  <main class="card">
+    <p class="eyebrow">TFHKA MCP · Conexión segura</p>
+    <h1>Vincular credenciales de HKA</h1>
+    <p>Las credenciales se enviarán directamente al servidor por HTTPS y se almacenarán cifradas. No se mostrarán al modelo ni se incluirán en el historial de conversación.</p>
+    <form id="credential-form" autocomplete="off">
+      <label>Token de Empresa<input name="companyToken" required autocomplete="off" type="password"></label>
+      <label>Token Password<input name="companyTokenPassword" required autocomplete="new-password" type="password"></label>
+      <label>Usuario API<input name="apiUsername" required autocomplete="username" type="text"></label>
+      <label>Clave API<input name="apiPassword" required autocomplete="new-password" type="password"></label>
+      <button type="submit">Validar y guardar conexión</button>
+    </form>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="foot">El enlace es de un solo uso y expira rápidamente. Si expira o falla la validación, inicie una nueva conexión desde su cliente MCP.</p>
+  </main>
+</body>
+</html>

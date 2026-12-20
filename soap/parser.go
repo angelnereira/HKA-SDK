@@ -182,3 +182,50 @@ func ParseTrackEmailResponse(raw []byte) *types.TrackEmailResponse {
 	}
 	return resp
 }
+
+// ParseListDocumentsResponse parses SOAP response from ListaDocumentos().
+// Shape is defensive because public docs/WSDL may differ; confirm with official WSDL.
+func ParseListDocumentsResponse(raw []byte) *types.ListDocumentsResponse {
+	xml := string(raw)
+	resp := &types.ListDocumentsResponse{
+		Code:    types.ReturnCode(extract(xml, "codigo")),
+		Message: extract(xml, "mensaje"),
+		Result:  extract(xml, "resultado"),
+		Total:   extract(xml, "total"),
+	}
+	// Try to parse repeated document blocks. Common tag names: documento, Documento, listaDocumentos/item.
+	for _, tag := range []string{"documento", "Documento", "documentos", "listaDocumentos"} {
+		re := regexp.MustCompile(`(?is)<(?:\w+:)?` + regexp.QuoteMeta(tag) + `(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?` + regexp.QuoteMeta(tag) + `>`)
+		matches := re.FindAllStringSubmatch(xml, -1)
+		for _, m := range matches {
+			if len(m) < 2 {
+				continue
+			}
+			block := m[1]
+			// skip container blocks that wrap other documento tags
+			if strings.Contains(strings.ToLower(block), "<a:documento") || strings.Contains(strings.ToLower(block), "<ser:documento") {
+				continue
+			}
+			item := types.DocumentListItem{
+				TipoDocumento:               extract(block, "tipoDocumento"),
+				NumeroDocumentoFiscal:       extract(block, "numeroDocumentoFiscal"),
+				FechaEmisionDocumento:       extract(block, "fechaEmisionDocumento"),
+				TipoEmision:                 extract(block, "tipoEmision"),
+				CUFE:                        extract(block, "cufe"),
+				QR:                          extract(block, "qr"),
+				NumeroProtocoloAutorizacion: extract(block, "numeroProtocoloAutorizacion"),
+				FechaAutorizacion:           extract(block, "fechaAutorizacion"),
+				FechaRecepcionDocumento:     extract(block, "fechaRecepcionDocumento"),
+				EstatusDocumento:            extract(block, "estatusDocumento"),
+				InfoInteres:                 extract(block, "infoInteres"),
+			}
+			if item.CUFE != "" || item.NumeroDocumentoFiscal != "" || item.EstatusDocumento != "" {
+				resp.Documentos = append(resp.Documentos, item)
+			}
+		}
+		if len(resp.Documentos) > 0 {
+			break
+		}
+	}
+	return resp
+}

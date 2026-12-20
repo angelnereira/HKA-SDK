@@ -23,3 +23,7 @@ hka-gateway
 .vscode/
 *.swp
 *.swo
+
+.env.hka-test
+.env.local
+node_modules/

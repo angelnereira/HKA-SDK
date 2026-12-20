@@ -1,0 +1,708 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "HKA SDK Gateway API",
+    "version": "1.0.0",
+    "description": "Gateway JSON/HTTP sobre HKA-SDK (Panamá). Ver openapi.yaml para spec completa OAS3."
+  },
+  "host": "localhost:8080",
+  "basePath": "/",
+  "schemes": [
+    "http",
+    "https"
+  ],
+  "securityDefinitions": {
+    "tokenEmpresa": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-HKA-Token-Empresa"
+    },
+    "tokenPassword": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "X-HKA-Token-Password"
+    }
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Health",
+        "responses": {
+          "200": {
+            "description": "ok"
+          }
+        }
+      }
+    },
+    "/v1/documents/build": {
+      "post": {
+        "summary": "Build+validate (dry-run)",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DocumentRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Built document"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "422": {
+            "description": "Validation error"
+          }
+        }
+      }
+    },
+    "/v1/documents/send": {
+      "post": {
+        "summary": "Build+validate+send",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/DocumentRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Send response"
+          },
+          "401": {
+            "description": "Missing creds"
+          },
+          "422": {
+            "description": "Validation error"
+          },
+          "502": {
+            "description": "Upstream error"
+          }
+        }
+      }
+    },
+    "/v1/documents/status": {
+      "post": {
+        "summary": "Document status",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/KeyRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status"
+          }
+        }
+      }
+    },
+    "/v1/documents/cancel": {
+      "post": {
+        "summary": "Cancel document",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/CancelRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result"
+          }
+        }
+      }
+    },
+    "/v1/documents/xml": {
+      "post": {
+        "summary": "Download XML (Base64)",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/KeyRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "XML"
+          }
+        }
+      }
+    },
+    "/v1/documents/pdf": {
+      "post": {
+        "summary": "Download PDF (Base64)",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/PdfRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PDF"
+          }
+        }
+      }
+    },
+    "/v1/documents/email": {
+      "post": {
+        "summary": "Send email",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/EmailRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result"
+          }
+        }
+      }
+    },
+    "/v1/email/track": {
+      "post": {
+        "summary": "Track email by CUFE",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "cufe"
+              ],
+              "properties": {
+                "cufe": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tracking"
+          }
+        }
+      }
+    },
+    "/v1/folios": {
+      "get": {
+        "summary": "Remaining folios",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Folios"
+          }
+        }
+      }
+    },
+    "/v1/ruc/query": {
+      "post": {
+        "summary": "Query RUC/DV",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "tipo",
+                "ruc"
+              ],
+              "properties": {
+                "tipo": {
+                  "type": "string"
+                },
+                "ruc": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "RUC info"
+          }
+        }
+      }
+    },
+    "/v1/catalog/provincias": {
+      "get": {
+        "summary": "List provincias",
+        "responses": {
+          "200": {
+            "description": "List"
+          }
+        }
+      }
+    },
+    "/v1/catalog/ubicacion/{code}": {
+      "get": {
+        "summary": "Resolve ubicacion",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ubicacion"
+          }
+        }
+      }
+    },
+    "/v1/catalog/cufe/{cufe}": {
+      "get": {
+        "summary": "Decode CUFE",
+        "parameters": [
+          {
+            "name": "cufe",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CUFE info"
+          }
+        }
+      }
+    },
+    "/v1/catalog/cpbs/{codigo}": {
+      "get": {
+        "summary": "Lookup CPBS",
+        "parameters": [
+          {
+            "name": "codigo",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CPBS"
+          }
+        }
+      }
+    },
+    "/v1/catalog/itbms/suggest": {
+      "post": {
+        "summary": "Suggest ITBMS",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "descripcion"
+              ],
+              "properties": {
+                "descripcion": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suggestion"
+          }
+        }
+      }
+    },
+    "/v1/documents/list": {
+      "post": {
+        "summary": "List documents (<=7 days window)",
+        "security": [
+          {
+            "tokenEmpresa": [],
+            "tokenPassword": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "codigoSucursal": {
+                  "type": "string"
+                },
+                "ptoFacturacion": {
+                  "type": "string"
+                },
+                "tipoDocumento": {
+                  "type": "string"
+                },
+                "fechaInicio": {
+                  "type": "string"
+                },
+                "fechaFin": {
+                  "type": "string"
+                },
+                "paginaActual": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Cliente": {
+      "type": "object",
+      "required": [
+        "tipo"
+      ],
+      "properties": {
+        "tipo": {
+          "type": "string"
+        },
+        "ruc": {
+          "type": "string"
+        },
+        "dv": {
+          "type": "string"
+        },
+        "razonSocial": {
+          "type": "string"
+        },
+        "direccion": {
+          "type": "string"
+        },
+        "tipoIdentificacion": {
+          "type": "string"
+        },
+        "nroIdentificacion": {
+          "type": "string"
+        },
+        "pais": {
+          "type": "string"
+        },
+        "codigoUbicacion": {
+          "type": "string"
+        },
+        "telefono": {
+          "type": "string"
+        },
+        "correo": {
+          "type": "string"
+        }
+      }
+    },
+    "Item": {
+      "type": "object",
+      "required": [
+        "descripcion",
+        "cantidad",
+        "precioUnitario"
+      ],
+      "properties": {
+        "descripcion": {
+          "type": "string"
+        },
+        "codigo": {
+          "type": "string"
+        },
+        "unidadMedida": {
+          "type": "string"
+        },
+        "cantidad": {
+          "type": "number"
+        },
+        "precioUnitario": {
+          "type": "number"
+        },
+        "descuento": {
+          "type": "number"
+        },
+        "tasaITBMS": {
+          "type": "string",
+          "enum": [
+            "00",
+            "01",
+            "02",
+            "03"
+          ]
+        },
+        "codigoCPBSAbrev": {
+          "type": "string"
+        },
+        "codigoCPBS": {
+          "type": "string"
+        },
+        "unidadMedidaCPBS": {
+          "type": "string"
+        }
+      }
+    },
+    "DocumentRequest": {
+      "type": "object",
+      "required": [
+        "tipo",
+        "cliente",
+        "items"
+      ],
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "10"
+          ]
+        },
+        "sucursal": {
+          "type": "string"
+        },
+        "numero": {
+          "type": "integer"
+        },
+        "punto": {
+          "type": "integer"
+        },
+        "fechaEmision": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "tipoVenta": {
+          "type": "string"
+        },
+        "informacionInteres": {
+          "type": "string"
+        },
+        "autoTasaITBMS": {
+          "type": "boolean"
+        },
+        "cliente": {
+          "$ref": "#/definitions/Cliente"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Item"
+          }
+        },
+        "formasPago": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "pagosPlazo": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "pagoContado": {
+          "type": "string"
+        },
+        "exportacion": {
+          "type": "object"
+        },
+        "referencias": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "retencion": {
+          "type": "object"
+        }
+      }
+    },
+    "Key": {
+      "type": "object",
+      "required": [
+        "sucursal",
+        "numero",
+        "punto",
+        "tipoDocumento",
+        "tipoEmision"
+      ],
+      "properties": {
+        "sucursal": {
+          "type": "string"
+        },
+        "numero": {
+          "type": "string"
+        },
+        "punto": {
+          "type": "string"
+        },
+        "tipoDocumento": {
+          "type": "string"
+        },
+        "tipoEmision": {
+          "type": "string"
+        }
+      }
+    },
+    "KeyRequest": {
+      "type": "object",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/Key"
+        }
+      }
+    },
+    "CancelRequest": {
+      "type": "object",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/Key"
+        },
+        "motivo": {
+          "type": "string"
+        }
+      }
+    },
+    "PdfRequest": {
+      "type": "object",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/Key"
+        },
+        "serial": {
+          "type": "string"
+        }
+      }
+    },
+    "EmailRequest": {
+      "type": "object",
+      "required": [
+        "key",
+        "email"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/Key"
+        },
+        "email": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

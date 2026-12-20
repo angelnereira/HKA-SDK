@@ -1,0 +1,246 @@
+openapi: 3.1.0
+info:
+  title: The Factory HKA Panamá - API REST (contrato proveedor, referencia pública)
+  version: "2026-12-19"
+  description: |
+    **REFERENCIA DOCUMENTAL (NO CONTRATO EJECUTABLE SIN CONFIRMACIÓN).**
+    Especificación reconstruida a partir de documentación pública del HelpDesk/guías de The Factory HKA (corte 2026-12-19)
+    y del informe técnico adjunto en este repositorio. **Antes de certificar producción, confirmar con la colección Postman oficial
+    y con HKA**: headers exactos de JWT, verbos HTTP de cada método, esquemas completos de respuesta, caducidad/refresh,
+    límites de tasa, idempotencia/reintentos y diferencias demo/producción.
+
+    Diferencias clave vs SOAP HKA:
+    - REST: JSON, JWT + credenciales según HelpDesk.
+    - SOAP: XML/SOAP, TokenEmpresa/TokenPassword por operación.
+
+    Ambientes (documentados públicamente):
+    - Demo: https://demointegracion.thefactoryhka.com.pa/api/
+    - Producción: https://integracion.thefactoryhka.com.pa/api/
+  x-status: draft-documented
+  x-source-of-truth:
+    - HelpDesk The Factory HKA (público)
+    - Informe técnico 2026-12-19 (este repo / adjunto del usuario)
+servers:
+  - url: https://demointegracion.thefactoryhka.com.pa/api
+    description: Demo / integración
+  - url: https://integracion.thefactoryhka.com.pa/api
+    description: Producción
+tags:
+  - name: auth
+  - name: documentos
+  - name: consultas
+  - name: correo
+  - name: folios
+components:
+  securitySchemes:
+    bearerJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: "PENDIENTE CONFIRMAR nombre exacto del header con HKA/Postman. El HelpDesk indica JWT."
+  schemas:
+    AuthRequest:
+      type: object
+      required: [usuario, clave]
+      properties:
+        usuario: { type: string, description: "Credencial asignada por HKA (confirmar equivalencia con Token Empresa/Password)." }
+        clave: { type: string }
+    AuthResponse:
+      type: object
+      properties:
+        codigo: { type: string, example: "200" }
+        mensaje: { type: string }
+        token: { type: string, description: JWT }
+        expiracion: { type: string, description: "Timestamp ISO-8601 (valor devuelto por API es autoritativo)" }
+    DocumentoEnviarRequest:
+      type: object
+      required: [documento]
+      properties:
+        documento:
+          type: object
+          description: "Estructura fiscal. Ver guía HKA; campos dependen del tipo de documento/cliente/operación."
+          additionalProperties: true
+          properties:
+            codigoSucursalEmisor: { type: string, example: "0000" }
+            tipoSucursal: { type: string, enum: ["1","2"] }
+            datosTransaccion: { type: object, additionalProperties: true }
+            cliente: { type: object, additionalProperties: true }
+            listaItems: { type: array, items: { type: object, additionalProperties: true } }
+            totalesSubTotales: { type: object, additionalProperties: true }
+    BaseResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        codigo: { type: string }
+        mensaje: { type: string }
+        resultado: { type: string }
+    EstadoDocumentoRequest:
+      type: object
+      properties:
+        codigoSucursalEmisor: { type: string }
+        numeroDocumentoFiscal: { type: string }
+        puntoFacturacionFiscal: { type: string }
+        tipoDocumento: { type: string }
+        tipoEmision: { type: string }
+        serialDispositivo: { type: string }
+    AnulacionRequest:
+      type: object
+      properties:
+        motivoAnulacion: { type: string }
+        datosDocumento: { type: object, additionalProperties: true }
+    DescargaRequest:
+      type: object
+      properties:
+        cufe: { type: string }
+        tipoArchivo: { type: string, enum: [XML, PDF] }
+        numeroDocumento: { type: string }
+    EnvioCorreoRequest:
+      type: object
+      properties:
+        cufe: { type: string }
+        correos:
+          type: array
+          items: { type: string, format: email }
+    RastrearCorreosRequest:
+      type: object
+      properties:
+        cufe: { type: string }
+    ConsultaRucDvRequest:
+      type: object
+      properties:
+        tipoRuc: { type: string }
+        ruc: { type: string }
+    ListaDocumentosRequest:
+      type: object
+      properties:
+        codigoSucursal: { type: string }
+        ptoFacturacion: { type: string }
+        tipoDocumento: { type: string }
+        fechaInicio: { type: string }
+        fechaFin: { type: string }
+        paginaActual: { type: integer, minimum: 1 }
+      description: "Rango máximo 7 días. Confirmar verbo/campos con Postman oficial."
+paths:
+  /Autenticacion:
+    post:
+      tags: [auth]
+      summary: Generar JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AuthRequest' }
+      responses:
+        '200':
+          description: Token generado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthResponse' }
+  /Enviar:
+    post:
+      tags: [documentos]
+      summary: Enviar documento fiscal electrónico
+      security: [{ bearerJwt: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentoEnviarRequest' }
+      responses:
+        '200':
+          description: Respuesta de emisión (esquema completo pendiente confirmación)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BaseResponse' }
+  /EstadoDocumento:
+    post:
+      tags: [consultas]
+      summary: Consultar estado de documento
+      security: [{ bearerJwt: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EstadoDocumentoRequest' }
+      responses:
+        '200': { description: Estado, content: { application/json: { schema: { $ref: '#/components/schemas/BaseResponse' } } } }
+  /Anulacion:
+    post:
+      tags: [documentos]
+      summary: Solicitar anulación
+      security: [{ bearerJwt: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnulacionRequest' }
+      responses:
+        '200': { description: Resultado, content: { application/json: { schema: { $ref: '#/components/schemas/BaseResponse' } } } }
+  /Descarga:
+    post:
+      tags: [consultas]
+      summary: Descargar XML o PDF (Base64)
+      security: [{ bearerJwt: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DescargaRequest' }
+      responses:
+        '200': { description: Archivo en Base64, content: { application/json: { schema: { $ref: '#/components/schemas/BaseResponse' } } } }
+  /EnvioCorreo:
+    post:
+      tags: [correo]
+      summary: Enviar documento por correo
+      security: [{ bearerJwt: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EnvioCorreoRequest' }
+      responses:
+        '200': { description: Resultado, content: { application/json: { schema: { $ref: '#/components/schemas/BaseResponse' } } } }
+  /RastrearCorreos:
+    post:
+      tags: [correo]
+      summary: Rastrear correos por CUFE
+      security: [{ bearerJwt: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RastrearCorreosRequest' }
+      responses:
+        '200': { description: Trazabilidad, content: { application/json: { schema: { $ref: '#/components/schemas/BaseResponse' } } } }
+  /ConsultaRucDv:
+    post:
+      tags: [consultas]
+      summary: Consultar RUC y DV
+      security: [{ bearerJwt: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaRucDvRequest' }
+      responses:
+        '200': { description: Datos RUC, content: { application/json: { schema: { $ref: '#/components/schemas/BaseResponse' } } } }
+  /ListaDocumentos:
+    post:
+      tags: [consultas]
+      summary: Listar documentos por período (máx 7 días)
+      description: "La página pública confirma REST+JSON; el verbo exacto debe confirmarse con Postman oficial."
+      security: [{ bearerJwt: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListaDocumentosRequest' }
+      responses:
+        '200': { description: Lista paginada, content: { application/json: { schema: { $ref: '#/components/schemas/BaseResponse' } } } }
+  /FoliosRestantes:
+    get:
+      tags: [folios]
+      summary: Consultar folios restantes
+      security: [{ bearerJwt: [] }]
+      responses:
+        '200': { description: Folios, content: { application/json: { schema: { $ref: '#/components/schemas/BaseResponse' } } } }

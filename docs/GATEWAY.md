@@ -14,6 +14,7 @@ go run ./cmd/hka-gateway              # escucha en :8080
 
 # Producción
 HKA_ENDPOINT=https://emision.thefactoryhka.com.pa/ws/obj/v1.0/Service.svc \
+HKA_REST_BASE=https://integracion.thefactoryhka.com.pa/api \
 ADDR=:8080 go run ./cmd/hka-gateway
 
 # Docker
@@ -40,6 +41,7 @@ X-HKA-Token-Password: <token>
 | `POST /v1/documents/pdf` | Descarga CAFE PDF (Base64) | sí |
 | `POST /v1/documents/email` | Envía el documento por correo | sí |
 | `POST /v1/email/track` | Rastrea entregas por CUFE | sí |
+| `POST /v1/documents/list` | Lista documentos (REST HKA, ventana <=7 días) | sí |
 | `GET  /v1/folios` | Folios disponibles | sí |
 | `POST /v1/ruc/query` | Consulta RUC y dígito verificador | sí |
 | `GET  /v1/catalog/provincias` | Provincias/comarcas | no |

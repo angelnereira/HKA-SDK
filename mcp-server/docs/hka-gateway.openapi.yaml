@@ -1,0 +1,605 @@
+openapi: 3.1.0
+info:
+  title: HKA SDK Gateway API
+  version: 1.0.0
+  summary: REST/JSON gateway sobre el SDK Go de HKA (The Factory HKA / DGI Panamá).
+  description: |
+    Fachada JSON/HTTP neutral al lenguaje sobre el SDK Go de HKA para facturación electrónica de Panamá.
+    Oculta SOAP, calcula totales con el builder seguro y valida antes de enviar a HKA.
+
+    **Superficies documentadas en este repositorio:**
+    - **Esta API (Gateway):** la que despliegas tú (Go binary / Docker / serverless). Es el contrato recomendado para apps e integraciones de IA.
+    - **API REST HKA proveedor:** contrato upstream documentado públicamente por The Factory HKA (ver `docs/api/openapi-hka-provider-rest.yaml`).
+    - **SOAP HKA proveedor:** contrato legado upstream (ver `docs/API_CATALOG.md`).
+
+    **Autenticación (Gateway):** credenciales por petición, multi-tenant, en headers:
+    - `X-HKA-Token-Empresa`
+    - `X-HKA-Token-Password`
+
+    Los endpoints de catálogo y `/healthz` no requieren credenciales.
+    `/v1/documents/build` tampoco requiere credenciales (dry-run local).
+
+    **Generar clientes:**
+    ```bash
+    npx @openapitools/openapi-generator-cli generate -i openapi.yaml -g typescript-fetch -o ./client-ts
+    npx @openapitools/openapi-generator-cli generate -i openapi.yaml -g python -o ./client-py
+    ```
+  contact:
+    name: HKA-SDK
+    url: https://github.com/angelnereira/hka-sdk
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: http://localhost:8080
+    description: Local
+  - url: https://{host}
+    description: Despliegue propio (serverless/container)
+    variables:
+      host:
+        default: your-gateway.example.com
+tags:
+  - name: health
+    description: Salud del servicio.
+  - name: documents
+    description: Construcción, validación y emisión de documentos fiscales.
+  - name: operations
+    description: Consultas y operaciones sobre documentos emitidos.
+  - name: catalog
+    description: Catálogos y validadores locales (sin llamar a HKA).
+security: []
+paths:
+  /healthz:
+    get:
+      tags: [health]
+      summary: Liveness probe
+      operationId: healthz
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                required: [status]
+  /v1/documents/build:
+    post:
+      tags: [documents]
+      summary: Construir y validar documento (dry-run)
+      description: |
+        Construye el `DocumentoElectronico` usando el builder seguro, calcula totales e impuestos,
+        y valida. **No envía a HKA** y no requiere credenciales. Úsalo para previsualizar y validar.
+      operationId: buildDocument
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentRequest' }
+            examples:
+              facturaInterna:
+                summary: Factura interna mínima
+                value:
+                  tipo: "01"
+                  numero: 1
+                  punto: 1
+                  cliente:
+                    tipo: contribuyente
+                    ruc: "155596713-2-2015"
+                    dv: "59"
+                    razonSocial: "Mi Cliente S.A."
+                    direccion: "Ave. La Paz, Edificio 100"
+                  items:
+                    - descripcion: "Servicio de consultoria"
+                      cantidad: 1
+                      precioUnitario: 100
+                      tasaITBMS: "01"
+      responses:
+        '200':
+          description: Documento construido y validado (estructura HKA completa con totales calculados)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentoElectronico' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /v1/documents/send:
+    post:
+      tags: [documents]
+      summary: Construir, validar y enviar documento a HKA
+      operationId: sendDocument
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DocumentRequest' }
+      responses:
+        '200':
+          description: Respuesta de emisión HKA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SendResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/documents/status:
+    post:
+      tags: [operations]
+      summary: Consultar estado de documento
+      operationId: documentStatus
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KeyRequestBody' }
+      responses:
+        '200': { description: Estado del documento, content: { application/json: { schema: { $ref: '#/components/schemas/StatusResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/documents/cancel:
+    post:
+      tags: [operations]
+      summary: Anular documento (ventana DGI 7 días)
+      operationId: cancelDocument
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/KeyRequestBody'
+                - type: object
+                  properties:
+                    motivo: { type: string, description: Motivo de anulación }
+      responses:
+        '200': { description: Resultado de anulación, content: { application/json: { schema: { $ref: '#/components/schemas/GenericResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/documents/xml:
+    post:
+      tags: [operations]
+      summary: Descargar XML firmado (Base64)
+      operationId: downloadXML
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KeyRequestBody' }
+      responses:
+        '200': { description: XML, content: { application/json: { schema: { $ref: '#/components/schemas/DownloadResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/documents/pdf:
+    post:
+      tags: [operations]
+      summary: Descargar CAFE PDF (Base64)
+      operationId: downloadPDF
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/KeyRequestBody'
+                - type: object
+                  properties:
+                    serial: { type: string, description: Serial del dispositivo (opcional) }
+      responses:
+        '200': { description: PDF en Base64, content: { application/json: { schema: { $ref: '#/components/schemas/DownloadResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/documents/email:
+    post:
+      tags: [operations]
+      summary: Enviar documento por correo
+      operationId: sendEmail
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/KeyRequestBody'
+                - type: object
+                  required: [email]
+                  properties:
+                    email: { type: string, format: email }
+      responses:
+        '200': { description: Resultado, content: { application/json: { schema: { $ref: '#/components/schemas/GenericResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/email/track:
+    post:
+      tags: [operations]
+      summary: Rastrear entregas de correo por CUFE
+      operationId: trackEmail
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cufe]
+              properties:
+                cufe: { type: string, minLength: 1 }
+      responses:
+        '200': { description: Eventos de correo, content: { application/json: { schema: { $ref: '#/components/schemas/TrackEmailResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/documents/list:
+    post:
+      tags: [operations]
+      summary: Listar documentos (ventana <= 7 días)
+      description: "Reconciliación/histórico. Filtros según HKA; confirmar campos exactos con WSDL/Postman (Paso 1)."
+      operationId: listDocuments
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                codigoSucursal: { type: string }
+                ptoFacturacion: { type: string }
+                tipoDocumento: { type: string }
+                fechaInicio: { type: string }
+                fechaFin: { type: string }
+                paginaActual: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Lista de documentos, content: { application/json: { schema: { $ref: '#/components/schemas/ListDocumentsResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/folios:
+    get:
+      tags: [operations]
+      summary: Consultar folios restantes
+      operationId: remainingFolios
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      responses:
+        '200': { description: Folios, content: { application/json: { schema: { $ref: '#/components/schemas/FoliosResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/ruc/query:
+    post:
+      tags: [operations]
+      summary: Consultar RUC/DV en DGI
+      operationId: queryRUC
+      security:
+        - tokenEmpresa: []
+          tokenPassword: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tipo, ruc]
+              properties:
+                tipo: { type: string, enum: ["1", "2"], description: "1=natural, 2=jurídico" }
+                ruc: { type: string }
+      responses:
+        '200': { description: Datos RUC, content: { application/json: { schema: { $ref: '#/components/schemas/RUCResponse' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502': { $ref: '#/components/responses/UpstreamError' }
+  /v1/catalog/provincias:
+    get:
+      tags: [catalog]
+      summary: Listar provincias/comarcas
+      operationId: listProvincias
+      responses:
+        '200': { description: Provincias, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Provincia' } } } } }
+  /v1/catalog/ubicacion/{code}:
+    get:
+      tags: [catalog]
+      summary: Resolver codigoUbicacion
+      operationId: resolveUbicacion
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema: { type: string, example: "8-8-7" }
+      responses:
+        '200': { description: Ubicación resuelta, content: { application/json: { schema: { $ref: '#/components/schemas/UbicacionResolved' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /v1/catalog/cufe/{cufe}:
+    get:
+      tags: [catalog]
+      summary: Decodificar CUFE
+      operationId: decodeCUFE
+      parameters:
+        - name: cufe
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Campos CUFE, content: { application/json: { schema: { $ref: '#/components/schemas/CUFEInfo' } } } }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /v1/catalog/cpbs/{codigo}:
+    get:
+      tags: [catalog]
+      summary: Consultar código CPBS
+      operationId: lookupCPBS
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Resultado CPBS, content: { application/json: { schema: { $ref: '#/components/schemas/CPBSResult' } } } }
+  /v1/catalog/itbms/suggest:
+    post:
+      tags: [catalog]
+      summary: Sugerir tasa ITBMS por descripción
+      operationId: suggestITBMS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [descripcion]
+              properties:
+                descripcion: { type: string }
+      responses:
+        '200': { description: Sugerencia, content: { application/json: { schema: { $ref: '#/components/schemas/ITBMSSuggestion' } } } }
+components:
+  securitySchemes:
+    tokenEmpresa:
+      type: apiKey
+      in: header
+      name: X-HKA-Token-Empresa
+      description: Token de empresa HKA (secreto). No se registra en logs.
+    tokenPassword:
+      type: apiKey
+      in: header
+      name: X-HKA-Token-Password
+      description: Token password HKA (secreto). No se registra en logs.
+  responses:
+    BadRequest:
+      description: Solicitud inválida
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: Faltan credenciales (headers X-HKA-Token-Empresa / X-HKA-Token-Password)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ValidationError:
+      description: Error de validación (el documento no se envió)
+      content: { application/json: { schema: { $ref: '#/components/schemas/ValidationError' } } }
+    UpstreamError:
+      description: Error del servicio HKA o de red
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    Cliente:
+      type: object
+      required: [tipo]
+      properties:
+        tipo: { type: string, enum: [contribuyente, contribuyenteNatural, consumidorFinal, gobierno, extranjero, "01", "02", "03", "04"] }
+        ruc: { type: string }
+        dv: { type: string }
+        razonSocial: { type: string }
+        direccion: { type: string }
+        tipoIdentificacion: { type: string, description: "Extranjero: 01 pasaporte, 02 tributario, 99 otro" }
+        nroIdentificacion: { type: string }
+        pais: { type: string, description: "ISO 3166-1 alpha-2" }
+        paisOtro: { type: string }
+        codigoUbicacion: { type: string, example: "8-8-7" }
+        provincia: { type: string }
+        distrito: { type: string }
+        corregimiento: { type: string }
+        telefono: { type: string }
+        telefono1: { type: string }
+        correo: { type: string }
+        correoElectronico1: { type: string }
+    Item:
+      type: object
+      required: [descripcion, cantidad, precioUnitario]
+      properties:
+        descripcion: { type: string }
+        codigo: { type: string }
+        unidadMedida: { type: string }
+        cantidad: { oneOf: [{ type: number }, { type: string }] }
+        precioUnitario: { oneOf: [{ type: number }, { type: string }] }
+        descuento: { oneOf: [{ type: number }, { type: string }] }
+        tasaITBMS: { type: string, enum: ["00", "01", "02", "03"], description: "00 exento, 01 7%, 02 10%, 03 15%" }
+        valorISC: { oneOf: [{ type: number }, { type: string }] }
+        codigoCPBSAbrev: { type: string }
+        codigoCPBS: { type: string }
+        unidadMedidaCPBS: { type: string }
+        infoItem: { type: string }
+    DocumentRequest:
+      type: object
+      required: [tipo, cliente, items]
+      properties:
+        tipo: { type: string, enum: ["01","02","03","04","05","06","07","08","09","10"], description: "Tipo de documento DGI" }
+        sucursal: { type: string, default: "0000" }
+        numero: { type: integer, format: int64 }
+        punto: { type: integer }
+        fechaEmision: { type: string, format: date-time }
+        tipoVenta: { type: string, description: "1 bienes, 2 servicios, 3 mixto" }
+        informacionInteres: { type: string }
+        autoTasaITBMS: { type: boolean }
+        cliente: { $ref: '#/components/schemas/Cliente' }
+        items:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Item' }
+        formasPago:
+          type: array
+          items:
+            type: object
+            properties:
+              forma: { type: string }
+              valor: { oneOf: [{ type: number }, { type: string }] }
+        pagosPlazo:
+          type: array
+          items:
+            type: object
+            properties:
+              fechaVence: { type: string, format: date-time }
+              valor: { oneOf: [{ type: number }, { type: string }] }
+              descripcion: { type: string }
+        pagoContado: { type: string }
+        exportacion:
+          type: object
+          properties:
+            condicionesEntrega: { type: string }
+            moneda: { type: string }
+            monedaNoDef: { type: string }
+            tipoDeCambio: { type: string }
+            montoMonedaExtranjera: { type: string }
+            puertoEmbarque: { type: string }
+        referencias:
+          type: array
+          items:
+            type: object
+            properties:
+              cufe: { type: string }
+              fechaEmision: { type: string, format: date-time }
+        retencion:
+          type: object
+          properties:
+            codigo: { type: string }
+            fecha: { type: string }
+            monto: { type: string }
+    DocumentoElectronico:
+      type: object
+      description: Documento HKA completo con totales calculados (estructura devuelta por /build).
+      additionalProperties: true
+    Key:
+      type: object
+      required: [sucursal, numero, punto, tipoDocumento, tipoEmision]
+      properties:
+        sucursal: { type: string, example: "0000" }
+        numero: { type: string, example: "0000000001" }
+        punto: { type: string, example: "001" }
+        tipoDocumento: { type: string, example: "01" }
+        tipoEmision: { type: string, example: "01" }
+    KeyRequestBody:
+      type: object
+      required: [key]
+      properties:
+        key: { $ref: '#/components/schemas/Key' }
+    SendResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        Codigo: { type: string }
+        Mensaje: { type: string }
+        CUFE: { type: string }
+        QR: { type: string }
+        NroProtocoloAutorizacion: { type: string }
+        FechaRecepcionDGI: { type: string }
+    StatusResponse:
+      type: object
+      additionalProperties: true
+    DownloadResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        Codigo: { type: string }
+        Resultado: { type: string }
+        Mensaje: { type: string }
+        Archivo: { type: string, description: Contenido Base64 (XML o PDF) }
+    GenericResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        Codigo: { type: string }
+        Resultado: { type: string }
+        Mensaje: { type: string }
+    TrackEmailResponse:
+      type: object
+      additionalProperties: true
+    ListDocumentsResponse:
+      type: object
+      additionalProperties: true
+      properties:
+        code: { type: string }
+        message: { type: string }
+        total: { type: string }
+        documentos:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+    FoliosResponse:
+      type: object
+      additionalProperties: true
+    RUCResponse:
+      type: object
+      additionalProperties: true
+    Provincia:
+      type: object
+      additionalProperties: true
+      properties:
+        codigo: { type: string }
+        nombre: { type: string }
+    UbicacionResolved:
+      type: object
+      properties:
+        codigo: { type: string }
+        provincia: { type: object, additionalProperties: true }
+        distrito: { type: object, additionalProperties: true }
+        corregimiento: { type: object, additionalProperties: true }
+        conocido: { type: boolean }
+    CUFEInfo:
+      type: object
+      properties:
+        raw: { type: string }
+        tipoDocumento: { type: string }
+        ambiente: { type: string }
+        ambienteDesc: { type: string }
+    CPBSResult:
+      type: object
+      properties:
+        codigo: { type: string }
+        abrev: { type: string }
+        nombre: { type: string }
+        conocido: { type: boolean }
+    ITBMSSuggestion:
+      type: object
+      additionalProperties: true
+    ValidationFieldError:
+      type: object
+      properties:
+        field: { type: string }
+        message: { type: string }
+    ValidationError:
+      type: object
+      properties:
+        error: { type: string, example: validation failed }
+        fields:
+          type: array
+          items: { $ref: '#/components/schemas/ValidationFieldError' }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        code: { type: string }
+        message: { type: string }

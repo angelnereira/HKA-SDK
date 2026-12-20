@@ -323,12 +323,15 @@ client := hka.NewDemo()
 
 // Production with custom timeout, automatic retries and exponential backoff
 client := hka.New(&hka.Config{
-    Endpoint:   "https://emision.thefactoryhka.com.pa/ws/obj/v1.0/Service.svc",
+    Endpoint:   "https://emision.thefactoryhka.com.pa/ws/obj/v1.0/Service.svc", // SOAP
+    RESTBase:   "https://integracion.thefactoryhka.com.pa/api",                 // REST (requerido para ListaDocumentos)
     Timeout:    60 * time.Second,
     Retries:    2,                      // Reattempts on transient network failures
     RetryDelay: 500 * time.Millisecond, // Exponential backoff base delay
 })
 ```
+
+Gateway env vars: `HKA_ENDPOINT` (SOAP), `HKA_REST_BASE` (REST), `ADDR`. REST base es necesario para `POST /v1/documents/list` (ListaDocumentos es REST-only en HKA).
 
 ## Multi-tenant Usage
 
@@ -361,19 +364,47 @@ hka.ValidateCUFE(cufe)          // check CUFE length (66 chars)
 ```bash
 # Unit tests (offline, stdlib only, no credentials required)
 go test ./...
+make test
 
-# Live integration tests against The Factory HKA (exercises all 9 SOAP methods safely)
-HKA_TOKEN_EMPRESA=xxx HKA_TOKEN_PASSWORD=yyy go test -tags=integration -v ./...
+# Smoke local (sin credenciales, gateway corriendo)
+make gateway   # terminal 1
+make smoke     # terminal 2
+
+# Live integration tests against The Factory HKA (read-safe where possible)
+HKA_TOKEN_EMPRESA=xxx HKA_TOKEN_PASSWORD=yyy HKA_REST_BASE=https://integracion.thefactoryhka.com.pa/api \
+  go test -tags=integration -v ./...
 
 # Live document emission (disabled by default to prevent burning folios or creating tax records)
-HKA_TOKEN_EMPRESA=xxx HKA_TOKEN_PASSWORD=yyy HKA_ENABLE_LIVE_EMISSION=true go test -tags=integration -v -run TestIntegration_LiveEmissionGuard
+HKA_TOKEN_EMPRESA=xxx HKA_TOKEN_PASSWORD=yyy HKA_ENABLE_LIVE_EMISSION=true \
+  go test -tags=integration -v -run TestIntegration_LiveEmissionGuard
 ```
+
+> Evidencia real (read-only + 1 emisión controlada $0.01 exenta autorizada por el dueño de credenciales): auth REST/SOAP OK, folios, RUC, lista, build, send, status, xml, pdf verificados. Ver `docs/SMOKE_TEST.md`.
+
+## API Specs & Integración
+
+- [OpenAPI 3.1 — Gateway (este repo)](./openapi.yaml) — contrato recomendado para apps/IA.
+- [Swagger 2.0 — Gateway](./swagger.json) — compatibilidad de herramientas.
+- [OpenAPI 3.1 — HKA REST proveedor (referencia pública)](./docs/api/openapi-hka-provider-rest.yaml) — confirmar con Postman/WSDL oficial.
+- [Colección Postman (Gateway)](./docs/api/hka-gateway.postman_collection.json) + [environment](./docs/api/hka-gateway.postman_environment.json)
+- [Catálogo de APIs (REST/SOAP/Gateway/PAC-DGI)](./docs/API_CATALOG.md)
+- [Autenticación (cómo llamar y autenticarse)](./docs/AUTHENTICATION.md)
+- [Serverless / Functions (Lambda, Vercel, Cloud Run, etc.)](./docs/SERVERLESS.md)
+- [Integración para IA / agentes](./docs/AI_INTEGRATION.md)
+- [UX / Workflows / flujos de APIs para UI](./docs/UX_WORKFLOWS.md) + [`workflows.catalog.json`](./docs/workflows.catalog.json)
+- [Smoke test gateway](./docs/SMOKE_TEST.md) + [`scripts/smoke-gateway.sh`](./scripts/smoke-gateway.sh)
+- Paquete Go `orchestration/` — modelo de estados (técnico/fiscal/entrega) + idempotency key para backends UI.
+- [`llms.txt`](./llms.txt) — índice compacto para agentes.
 
 ## Documentation
 
 - [`docs/GUIA_USO.md`](./docs/GUIA_USO.md) — Comprehensive integration manual in Spanish.
 - [`docs/GATEWAY.md`](./docs/GATEWAY.md) — HTTP/JSON REST gateway guide for polyglot stacks.
 - [`docs/CATALOGS.md`](./docs/CATALOGS.md) — DGI Panamanian catalogs and format definitions.
+- [`docs/API_CATALOG.md`](./docs/API_CATALOG.md) — Catálogo completo de superficies API.
+- [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md) — Credenciales, JWT, headers.
+- [`docs/SERVERLESS.md`](./docs/SERVERLESS.md) — Despliegue serverless/functions.
+- [`docs/AI_INTEGRATION.md`](./docs/AI_INTEGRATION.md) — Integración para agentes IA.
 - [`hka-docs/`](./hka-docs/) — Official The Factory HKA wiki archives and specs.
 
 ## License

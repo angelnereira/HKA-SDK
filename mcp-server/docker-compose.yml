@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tfhka_mcp
+      POSTGRES_USER: tfhka
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tfhka -d tfhka_mcp"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  mcp:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://tfhka:${POSTGRES_PASSWORD}@postgres:5432/tfhka_mcp
+    volumes:
+      - hka_secrets:/app/.data/secrets
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose: ["3000"]
+    networks: [internal]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      MCP_DOMAIN: ${MCP_DOMAIN:?Set MCP_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [mcp]
+    networks: [internal]
+
+volumes:
+  pgdata:
+  hka_secrets:
+  caddy_data:
+  caddy_config:
+
+networks:
+  internal:
+    driver: bridge

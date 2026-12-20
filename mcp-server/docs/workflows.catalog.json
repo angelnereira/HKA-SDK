@@ -1,0 +1,96 @@
+{
+  "version": "1.0",
+  "scope": "HKA-SDK (SDK/gateway) - workflow map for UI/product orchestration",
+  "states": {
+    "technical": ["Draft", "Validating", "Ready", "Queued", "Submitted", "Unknown", "TechnicalError"],
+    "fiscal": ["NotSubmitted", "Pending", "Authorized", "Rejected", "AnnulmentPending", "Annulled", "Unmapped"],
+    "delivery": ["NotRequested", "Requested", "TrackingPending", "ProviderReported", "Error", "Unknown"]
+  },
+  "workflows": [
+    {
+      "id": "WF-01",
+      "name": "Emisión asistida",
+      "steps": [
+        {"op": "validate", "api": "POST /v1/documents/build"},
+        {"op": "persist_draft", "api": "local"},
+        {"op": "send", "api": "POST /v1/documents/send"},
+        {"op": "confirm_status", "api": "POST /v1/documents/status"},
+        {"op": "download_evidence", "api": "POST /v1/documents/xml + POST /v1/documents/pdf", "when": "Authorized"},
+        {"op": "email", "api": "POST /v1/documents/email", "optional": true},
+        {"op": "track_email", "api": "POST /v1/email/track", "optional": true}
+      ]
+    },
+    {
+      "id": "WF-02",
+      "name": "Timeout/ambigüedad (anti-duplicidad)",
+      "steps": [
+        {"op": "mark_unknown", "api": "local"},
+        {"op": "check_status", "api": "POST /v1/documents/status"},
+        {"op": "reconcile", "api": "local+upstream ListaDocumentos"},
+        {"op": "resend_only_if_safe", "api": "POST /v1/documents/send"}
+      ]
+    },
+    {
+      "id": "WF-03",
+      "name": "Consulta y evidencia",
+      "steps": [
+        {"op": "status", "api": "POST /v1/documents/status"},
+        {"op": "download", "api": "POST /v1/documents/xml|pdf"}
+      ]
+    },
+    {
+      "id": "WF-04",
+      "name": "Entrega por correo",
+      "steps": [
+        {"op": "send_email", "api": "POST /v1/documents/email"},
+        {"op": "track", "api": "POST /v1/email/track"}
+      ]
+    },
+    {
+      "id": "WF-05",
+      "name": "Anulación controlada",
+      "steps": [
+        {"op": "confirm_user", "api": "local"},
+        {"op": "cancel", "api": "POST /v1/documents/cancel"},
+        {"op": "confirm_status", "api": "POST /v1/documents/status"}
+      ]
+    },
+    {
+      "id": "WF-06",
+      "name": "Nota crédito/débito referenciada",
+      "steps": [
+        {"op": "build_note", "api": "POST /v1/documents/build"},
+        {"op": "send", "api": "POST /v1/documents/send"},
+        {"op": "status", "api": "POST /v1/documents/status"},
+        {"op": "download", "api": "POST /v1/documents/xml|pdf"}
+      ]
+    },
+    {
+      "id": "WF-07",
+      "name": "Consulta RUC previa",
+      "steps": [{"op": "lookup", "api": "POST /v1/ruc/query"}]
+    },
+    {
+      "id": "WF-08",
+      "name": "Monitor de folios",
+      "steps": [{"op": "check", "api": "GET /v1/folios"}]
+    },
+    {
+      "id": "WF-09",
+      "name": "Conciliación histórica",
+      "steps": [
+        {"op": "list", "api": "POST /v1/documents/list (gateway) o upstream ListaDocumentos"},
+        {"op": "compare_local", "api": "local"},
+        {"op": "status_download_missing", "api": "POST /v1/documents/status + /xml + /pdf"}
+      ]
+    },
+    {
+      "id": "WF-10",
+      "name": "Centro de incidencias",
+      "steps": [
+        {"op": "queue_case", "api": "local"},
+        {"op": "safe_retry_or_reconcile", "api": "status/build/send según caso"}
+      ]
+    }
+  ]
+}

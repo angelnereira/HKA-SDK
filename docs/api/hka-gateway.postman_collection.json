@@ -1,0 +1,531 @@
+{
+  "info": {
+    "name": "HKA-SDK Gateway (Panamá)",
+    "_postman_id": "hka-sdk-gateway-panama-001",
+    "description": "Colección oficial del gateway HKA-SDK para facturación electrónica DGI Panamá (The Factory HKA). Usa /v1/documents/build para validar sin enviar y /v1/documents/send para emitir. Credenciales por headers (no se guardan en el body).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "tokenEmpresa",
+      "value": ""
+    },
+    {
+      "key": "tokenPassword",
+      "value": ""
+    },
+    {
+      "key": "cufe",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /healthz",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/healthz",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documents",
+      "item": [
+        {
+          "name": "POST /v1/documents/build (dry-run)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/documents/build",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "documents",
+                "build"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"01\",\n  \"numero\": 1,\n  \"punto\": 1,\n  \"cliente\": {\n    \"tipo\": \"contribuyente\",\n    \"ruc\": \"155596713-2-2015\",\n    \"dv\": \"59\",\n    \"razonSocial\": \"Mi Cliente S.A.\",\n    \"direccion\": \"Ave. La Paz, Edificio 100\"\n  },\n  \"items\": [\n    {\n      \"descripcion\": \"Servicio de consultoria\",\n      \"cantidad\": 1,\n      \"precioUnitario\": 100,\n      \"tasaITBMS\": \"01\"\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /v1/documents/send",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/documents/send",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "documents",
+                "send"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"01\",\n  \"numero\": 1,\n  \"punto\": 1,\n  \"cliente\": {\n    \"tipo\": \"contribuyente\",\n    \"ruc\": \"155596713-2-2015\",\n    \"dv\": \"59\",\n    \"razonSocial\": \"Mi Cliente S.A.\",\n    \"direccion\": \"Ave. La Paz, Edificio 100\"\n  },\n  \"items\": [\n    {\"descripcion\": \"Servicio de consultoria\", \"cantidad\": 1, \"precioUnitario\": 100, \"tasaITBMS\": \"01\"}\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /v1/documents/status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/documents/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "documents",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": {\n    \"sucursal\": \"0000\",\n    \"numero\": \"0000000001\",\n    \"punto\": \"001\",\n    \"tipoDocumento\": \"01\",\n    \"tipoEmision\": \"01\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /v1/documents/cancel",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/documents/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "documents",
+                "cancel"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": {\n    \"sucursal\": \"0000\",\n    \"numero\": \"0000000001\",\n    \"punto\": \"001\",\n    \"tipoDocumento\": \"01\",\n    \"tipoEmision\": \"01\"\n  },\n  \"motivo\": \"Anulación de prueba\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /v1/documents/xml",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/documents/xml",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "documents",
+                "xml"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": {\n    \"sucursal\": \"0000\",\n    \"numero\": \"0000000001\",\n    \"punto\": \"001\",\n    \"tipoDocumento\": \"01\",\n    \"tipoEmision\": \"01\"\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /v1/documents/pdf",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/documents/pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "documents",
+                "pdf"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": {\n    \"sucursal\": \"0000\",\n    \"numero\": \"0000000001\",\n    \"punto\": \"001\",\n    \"tipoDocumento\": \"01\",\n    \"tipoEmision\": \"01\"\n  },\n  \"serial\": \"\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /v1/documents/email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/documents/email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "documents",
+                "email"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": {\n    \"sucursal\": \"0000\",\n    \"numero\": \"0000000001\",\n    \"punto\": \"001\",\n    \"tipoDocumento\": \"01\",\n    \"tipoEmision\": \"01\"\n  },\n  \"email\": \"cliente@ejemplo.com\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /v1/documents/list",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/documents/list",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "documents",
+                "list"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoSucursal\": \"0000\",\n  \"ptoFacturacion\": \"001\",\n  \"tipoDocumento\": \"01\",\n  \"fechaInicio\": \"2026-12-01\",\n  \"fechaFin\": \"2026-12-07\",\n  \"paginaActual\": 1\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operations",
+      "item": [
+        {
+          "name": "POST /v1/email/track",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/email/track",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "email",
+                "track"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cufe\": \"{{cufe}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "GET /v1/folios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/folios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "folios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /v1/ruc/query",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-HKA-Token-Empresa",
+                "value": "{{tokenEmpresa}}"
+              },
+              {
+                "key": "X-HKA-Token-Password",
+                "value": "{{tokenPassword}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/ruc/query",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "ruc",
+                "query"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"2\",\n  \"ruc\": \"155596713-2-2015\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "GET /v1/catalog/provincias",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/v1/catalog/provincias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "catalog",
+                "provincias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /v1/catalog/ubicacion/{code}",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/v1/catalog/ubicacion/8-8-7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "catalog",
+                "ubicacion",
+                "8-8-7"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /v1/catalog/cufe/{cufe}",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/v1/catalog/cufe/{{cufe}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "catalog",
+                "cufe",
+                "{{cufe}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /v1/catalog/cpbs/{codigo}",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/v1/catalog/cpbs/10101501",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "catalog",
+                "cpbs",
+                "10101501"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /v1/catalog/itbms/suggest",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/catalog/itbms/suggest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "catalog",
+                "itbms",
+                "suggest"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"servicio de consultoria\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
